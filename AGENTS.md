@@ -161,7 +161,7 @@ Si agregas campos, añádelos en `blank()`; `migrateAnki()` muestra cómo migrar
 
 - **Banco:** 312 preguntas (M1 158, M9 84, M6 46, M12 14, M11 10), con 4 bloques de caso: portal, ransomware, continuidad y SOC.
 - **Tarjetas tipo Anki (SM-2):**
-  - 467 tarjetas en mazos por módulo más el del organigrama;
+  - 460 tarjetas en mazos por módulo más el del organigrama;
   - calificación de 4 niveles, límite de nuevas por día y atajos de teclado;
   - pronóstico y retención.
 - **Organigrama PGN interactivo:** 42 dependencias según el DL 262, art. 2, y el organigrama de diciembre de 2025. Tiene una vista para explorar (con buscador) y rondas de práctica de 5 tipos. Los fallos pasan al mazo de tarjetas.

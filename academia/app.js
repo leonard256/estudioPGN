@@ -36,9 +36,16 @@ const qsOfMod = n => P.preguntas.filter(q=>q.mod===n);
 /* ---------- Estado y persistencia ---------- */
 const LSKEY = "pgnAcademy.v1";
 const blank = () => ({ v:1, created:Date.now(), updatedAt:0, lessons:{}, q:{}, exams:[], srs:{}, time:{}, days:{},
-  cal:{ testDate:"", checks:{}, notes:{}, custom:{} }, settings:{ pause:7, rate:1, simMin:150, finalMin:180, udeaMin:240, ankiNew:20, ankiOpened:false }, active:null, sj:{}, anki:{}, alog:{}, org:{} });
+  cal:{ testDate:"", checks:{}, notes:{}, custom:{} }, settings:{ pause:7, rate:1, simMin:150, finalMin:240, udeaMin:240, ankiNew:20, ankiOpened:false }, active:null, sj:{}, anki:{}, alog:{}, org:{} });
+function hydrate(o){
+  const b = blank();
+  const s = Object.assign(b, o || {});
+  s.settings = Object.assign(blank().settings, (o && o.settings) || {});
+  s.cal = Object.assign(blank().cal, (o && o.cal) || {});
+  return s;
+}
 let st = blank();
-try { const raw = localStorage.getItem(LSKEY); if (raw) { const o = JSON.parse(raw); if (o && o.v===1) st = Object.assign(blank(), o); } } catch(e) {}
+try { const raw = localStorage.getItem(LSKEY); if (raw) { const o = JSON.parse(raw); if (o && o.v===1) st = hydrate(o); } } catch(e) {}
 let persist = { mode:"local", msg:"Guardado solo en este navegador" };
 let docRef = null, remoteTimer = null, localTimer = null, saving = false, pendingRemote = false;
 
@@ -76,7 +83,7 @@ async function initRemote(){
     docRef = ref;
     if (snap.exists){
       const d = snap.data();
-      try { const r = JSON.parse(d.json); if (r && r.v===1 && (r.updatedAt||0) > (st.updatedAt||0)) { st = Object.assign(blank(), r); migrateAnki(); saveLocal(); render(); } } catch(e) {}
+      try { const r = JSON.parse(d.json); if (r && r.v===1 && (r.updatedAt||0) > (st.updatedAt||0)) { st = hydrate(r); migrateAnki(); saveLocal(); render(); } } catch(e) {}
     }
     setPersist("remote","Guardado en tu cuenta de claude.ai (privado)");
     if (st.updatedAt) saveRemote();
@@ -99,7 +106,7 @@ setInterval(() => {
 function qAcc(ids){ let a=0,c=0; ids.forEach(id=>{ const r=st.q[id]; if(r&&r.h){ const h=r.h.slice(-10); a+=h.length; c+=[...h].filter(x=>x==="1").length; } }); return {a,c,p: a? c/a*100 : null}; }
 function sjAcc(){ let a=0,pts=0; Object.values(st.sj||{}).forEach(r=>{ a+=r.a; pts+=r.pts; }); return {a, pts, p: a? pts/(3*a)*100 : null}; }
 function lessonAcc(id){ if (LBY[id] && LBY[id].mod===13){ const r=sjAcc(); return {a:r.a, c:null, p:r.p}; } return qAcc(qsOfLesson(id).map(q=>q.id)); }
-function lessonMastery(id){ const r=lessonAcc(id); return r.a>=5 ? r.p : 0; }
+function lessonMastery(id){ const r=lessonAcc(id); const minA = LBY[id] && LBY[id].mod===13 ? 5 : Math.min(5, qsOfLesson(id).length || 5); return r.a>=minA ? r.p : 0; }
 function modMastery(n){ const ls=lessonsOf(n); if(!ls.length) return 0; return ls.reduce((s,l)=>s+lessonMastery(l.id),0)/ls.length; }
 function globalPrep(){ const W=P.modulos.reduce((s,m)=>s+m.weight,0); return P.modulos.reduce((s,m)=>s+m.weight*modMastery(m.n),0)/W; }
 function totals(){ let a=0,c=0,G=[0,0],E=[0,0]; Object.entries(st.q).forEach(([id,r])=>{ const q=QBY[id]; if(!q) return; a+=r.a; c+=r.c; const t=q.nuc==="G"?G:E; t[0]+=r.c; t[1]+=r.a; }); return {a,c,G,E}; }
@@ -118,7 +125,7 @@ function level(){
   return 2;
 }
 function lessonStatus(id){
-  const L=st.lessons[id]||{}; const acc=lessonAcc(id);
+  const L=st.lessons[id]||{};
   if (L.best!=null && L.best>=80) return {k:"ok",t:"Dominada · "+fmtPct(L.best)};
   if (L.best!=null && L.best>=65) return {k:"gold",t:"Aprobada · "+fmtPct(L.best)};
   if (L.best!=null) return {k:"bad",t:"Por reforzar · "+fmtPct(L.best)};
@@ -126,7 +133,7 @@ function lessonStatus(id){
   return {k:"",t:"Pendiente"};
 }
 function strengthsWeak(){
-  const arr = LES.filter(l=>l.mod!==13).map(l=>({l, r:lessonAcc(l.id)})).filter(x=>x.r.a>=5);
+  const arr = LES.filter(l=>l.mod!==13).map(l=>({l, r:lessonAcc(l.id), min:Math.min(5, qsOfLesson(l.id).length || 5)})).filter(x=>x.r.a>=x.min);
   const s = arr.filter(x=>x.r.p>=75).sort((a,b)=>b.r.p-a.r.p).slice(0,4);
   const w = arr.filter(x=>x.r.p<65).sort((a,b)=>a.r.p-b.r.p).slice(0,4);
   return {s,w};
@@ -220,9 +227,9 @@ const EXTRA_DIAGRAMS = [
   { tag:"ESTÁNDAR", src:"Documentación de Microsoft Azure y Amazon Web Services. Avance del Módulo 4.", d:{tipo:"tabla",titulo:"Equivalencias de almacenamiento Azure y AWS",cols:["Necesidad","Azure","AWS"],filas:[
     ["Objetos","Blob Storage (niveles Hot, Cool, Cold, Archive)","Amazon S3 (clases Standard, IA, Glacier)"],["Bloques para máquinas virtuales","Managed Disks","Amazon EBS"],["Archivos compartidos","Azure Files (SMB y NFS)","Amazon EFS (NFS) y FSx (SMB y otros)"],
     ["Redundancia","LRS, ZRS, GRS, GZRS","Multi-AZ en S3 por defecto; replicación entre regiones (CRR)"],["Claves de cifrado","Azure Key Vault","AWS KMS"],["Respaldo gestionado","Azure Backup","AWS Backup"],["Inmutabilidad","Políticas de inmutabilidad (WORM) en Blob","S3 Object Lock"]]} },
-  { tag:"NORMA", src:"Ley 594 de 2000, art. 23 (archivos de gestión, central e histórico). Avance del Módulo 11.", d:{tipo:"flujo",titulo:"Ciclo vital del documento",pasos:[
+  { tag:"NORMA", src:"Ley 594 de 2000, art. 23 (archivos de gestión, central e histórico). Complemento visual del Módulo 11.", d:{tipo:"flujo",titulo:"Ciclo vital del documento",pasos:[
     {t:"Producción o recepción",d:"Nace el documento en el trámite"},{t:"Archivo de gestión",d:"Uso frecuente por la oficina productora"},{t:"Transferencia primaria",d:"Según la TRD"},{t:"Archivo central",d:"Consulta esporádica; se cumplen tiempos de retención"},{t:"Disposición final",d:"Conservación total, selección o eliminación"},{t:"Archivo histórico",d:"Conservación permanente por valor histórico"}]} },
-  { tag:"NORMA", src:"Ley 1437 de 2011, arts. 14 y 21, sustituidos por la Ley 1755 de 2015. Avance del Módulo 12.", d:{tipo:"tabla",titulo:"Términos del derecho de petición",cols:["Tipo de petición","Término para resolver"],filas:[
+  { tag:"NORMA", src:"Ley 1437 de 2011, arts. 14 y 21, sustituidos por la Ley 1755 de 2015. Complemento visual del Módulo 12.", d:{tipo:"tabla",titulo:"Términos del derecho de petición",cols:["Tipo de petición","Término para resolver"],filas:[
     ["Regla general","15 días hábiles siguientes a la recepción"],["Documentos e información","10 días hábiles; si no se responde, se entiende aceptada y se entregan las copias dentro de los 3 días siguientes"],["Consultas","30 días hábiles"],["Entre autoridades","10 días"],["Imposible responder en término","Informar antes del vencimiento, con motivos y nuevo plazo que no exceda el doble del inicial"],["Falta de competencia","Remitir a la autoridad competente dentro de los 5 días siguientes a la recepción e informar al peticionario"]]} }
 ];
 function functionsDiagram(){
@@ -330,7 +337,7 @@ function vConvocatoria(){
       <div id="cOut" class="note"></div></div></div>
   <div class="card"><h3>Reglas clave del proceso</h3><ul class="stack" style="gap:6px;padding-left:18px;margin:0">${M.reglas.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>
   <div class="card"><h3>Análisis de antecedentes (nivel asesor, Res. 133 de 2026)</h3><div class="grid g2"><div class="scroll"><table class="t"><thead><tr><th>Educación formal adicional</th><th>Puntaje</th></tr></thead><tbody>${M.antecedentes.educacion.map(r=>`<tr><td>${esc(r[0])}</td><td class="mono">${esc(r[1])}</td></tr>`).join("")}</tbody></table></div><div class="scroll"><table class="t"><thead><tr><th>Experiencia adicional</th><th>Puntaje</th></tr></thead><tbody>${M.antecedentes.experiencia.map(r=>`<tr><td>${esc(r[0])}</td><td class="mono">${esc(r[1])}</td></tr>`).join("")}</tbody></table></div></div><ul class="small" style="margin:10px 0 0;padding-left:18px">${M.antecedentes.notas.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>
-  <div class="card flat small"><b>Fuentes aportadas.</b><ul style="margin:6px 0 0;padding-left:18px">${P.fuentes.map(f=>`<li>${esc(f.nombre)}</li>`).join("")}</ul><p class="muted" style="margin-top:6px">No se aportaron las Resoluciones 108 y 212 de 2026 ni los ejes temáticos del operador; cuando se publiquen, se validará el temario contra ellos.</p></div>
+  <div class="card flat small"><b>Fuentes aportadas.</b><ul style="margin:6px 0 0;padding-left:18px">${P.fuentes.map(f=>`<li>${esc(f.nombre)}</li>`).join("")}</ul><p class="muted" style="margin-top:6px">No se aportaron el texto completo de las Resoluciones 108 y 212 de 2026 ni los ejes temáticos del operador; cuando la Universidad de Antioquia los publique, se validará el temario contra ellos.</p></div>
   </div>`;
 }
 AFTER.convocatoria = () => {
@@ -349,7 +356,8 @@ function vPlan(){
       <div class="small muted">Peso sugerido en el plan: ${m.weight} %${m.funcs.length?` · Funciones ${m.funcs.join(", ")}`:""}</div>
       ${ready?bar(modMastery(m.n)):""}</a>`; };
   const grp = (t,f) => `<div class="stack" style="gap:10px"><h2>${t}</h2><div class="grid g3">${P.modulos.filter(f).map(card).join("")}</div></div>`;
-  return `<div class="stack"><div class="head"><div><div class="eyebrow">Módulos · unidades · lecciones · actividades</div><h1>Plan de estudios</h1><p class="lead">Organizado según el manual de funciones. Esta entrega desarrolla completos el Módulo 9 (PGN) y el Módulo 1 (Seguridad). Los demás tienen su temario definido y se cargarán en próximas entregas.</p></div></div>
+  const readyMods = P.modulos.filter(m=>m.estado==="listo");
+  return `<div class="stack"><div class="head"><div><div class="eyebrow">Módulos · unidades · lecciones · actividades</div><h1>Plan de estudios</h1><p class="lead">Organizado según el manual de funciones. Hay ${readyMods.length} módulos disponibles (${readyMods.map(m=>"M"+m.n+(m.parcial?" parcial":"")).join(", ")}); los demás tienen su temario definido y se cargarán en próximas entregas.</p></div></div>
   ${grp("Núcleo específico", m=>m.nucleo==="E")}${grp("Núcleo general", m=>m.nucleo==="G")}${grp("Prueba de competencias (20 %)", m=>m.nucleo==="C")}</div>`;
 }
 function vModulo(n){
@@ -363,7 +371,7 @@ function vModulo(n){
   return `<div class="stack"><a href="#plan" class="small">← Plan de estudios</a>
   <div class="head"><div><div class="eyebrow">Módulo ${n} · ${m.nucleo==="G"?"núcleo general":m.nucleo==="E"?"núcleo específico":"prueba comportamental"} · ${nq} ${n===13?"ítems de juicio situacional":"preguntas en el banco"}${m.parcial?" · primera entrega":""}</div><h1>${esc(m.titulo)}</h1></div>
   <div class="row">${n===13?`<button class="btn pri" data-start="comp">Práctica comportamental (20)</button><button class="btn" data-start="comp40">Simulacro de 40</button>`:`<button class="btn pri" data-start="modulo" data-mod="${n}">Examen del módulo (20)</button>`}${P.audio[n]?`<a class="btn" href="#carro">Modo carro</a>`:""}</div></div>
-  <div class="stack" style="gap:10px">${ls.map(l=>{ const s=lessonStatus(l.id); return `<a class="card" href="#leccion-${l.id}" style="text-decoration:none;color:inherit;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center">
+  <div class="stack" style="gap:10px">${ls.map(l=>{ const s=lessonStatus(l.id); return `<a class="card les-row" href="#leccion-${l.id}">
     <span class="mono" style="font-size:1.1rem;color:var(--gold-ink)">${l.num}</span><div style="min-width:0"><b>${esc(l.titulo)}</b><div class="small muted">Funciones ${l.funcs.join(", ")} · ${l.horas} h · ${l.mod===13?"juicio situacional":qsOfLesson(l.id).length+" preguntas"}</div></div><span class="pill ${s.k}">${esc(s.t)}</span></a>`; }).join("")}</div>${pend}</div>`;
 }
 AFTER.modulo = () => bindStart();
@@ -378,7 +386,7 @@ function vLeccion(id){
   const st_ = lessonStatus(id);
   return `<div class="lesson"><div class="stack" style="gap:28px">
   <div><a href="#modulo-${l.mod}" class="small">← Módulo ${l.mod}: ${esc(MBY[l.mod].titulo)}</a>
-    <div class="eyebrow" style="margin-top:12px">Lección ${l.num} · ${MBY[l.mod].nucleo==="G"?"núcleo general, desde cero":"núcleo específico, nivel experto aplicado"} · ${l.horas} h</div>
+    <div class="eyebrow" style="margin-top:12px">Lección ${l.num} · ${MBY[l.mod].nucleo==="G"?"núcleo general, desde cero":MBY[l.mod].nucleo==="E"?"núcleo específico, nivel experto aplicado":"prueba comportamental · 20 %"} · ${l.horas} h</div>
     <h1 style="margin-top:4px">${esc(l.titulo)}</h1>
     <div class="row" style="margin-top:10px"><span class="pill ${st_.k}">${esc(st_.t)}</span>${l.funcs.map(f=>`<a class="pill gold" href="#convocatoria" title="${esc(P.manual.funciones[f-1])}">Función ${f}</a>`).join("")}</div></div>
   ${S(1, `<p class="note">${esc(l.objetivo)}</p>`)}
@@ -402,7 +410,7 @@ AFTER.leccion = () => {
   $$("[data-go]").forEach(a=>a.addEventListener("click",e=>{ e.preventDefault(); const t=$("#"+a.dataset.go); t&&t.scrollIntoView({behavior:"smooth"}); }));
   $$(".flash").forEach(f=>f.addEventListener("click",()=>f.classList.toggle("flip")));
   $$("[data-fk]").forEach(b=>b.addEventListener("click",()=>{ const ok=b.dataset.ok==="1", k=b.dataset.fk;
-    if (!ok){ ankiFail(k); toast("Agregada a Tarjetas para repasarla hoy"); } else { ankiKnown(k); toast("Bien: volverá en unos días"); } touch(); }));
+    if (!ok){ ankiFail(k); toast("Agregada a Tarjetas para repasarla hoy"); } else { const added = ankiKnown(k); toast(added?"Bien: volverá en unos días":"Esta tarjeta ya está programada en Tarjetas"); } touch(); }));
 };
 
 /* ---------- Motor de exámenes ---------- */
@@ -466,13 +474,13 @@ function startExam(type, opt={}){
   let title = cfg.title; if (type==="leccion") title += " · "+LBY[opt.les].num; if (type==="modulo") title += " "+opt.mod;
   const mins = cfg.timer ? (+st.settings[cfg.timer] || DEF_MIN[cfg.timer]) : (type==="sim50" && opt.timed ? 75 : 0);
   st.active = { type, opt, title, fb: cfg.fb, ids: qs.map(q=>q.id), ord: qs.map(q=>shuffle(q.sjt?[0,1,2]:[0,1,2,3])), ans: qs.map(()=>null), done: qs.map(()=>false), flags: qs.map(()=>false), i:0, start: Date.now(), deadline: mins? Date.now()+mins*60000 : 0 };
-  touch(); location.hash = "#examen"; if (location.hash==="#examen") render();
+  touch(); if (location.hash==="#examen") render(); else location.hash = "#examen";
 }
 function bindStart(){ $$("[data-start]").forEach(b=>b.addEventListener("click",()=>startExam(b.dataset.start,{mod:+b.dataset.mod, les:b.dataset.les, timed:b.dataset.timed==="1"}))); }
 let timerInt=null;
 function vExamen(){
   const A = st.active; if (!A) return `<div class="empty">No hay un examen en curso. <a href="#examenes">Elegir un examen</a></div>`;
-  const q = ITEM(A.ids[A.i]); if (!q){ st.active=null; return `<div class="empty">El examen en curso usaba preguntas que ya no existen. <a href="#examenes">Elegir otro examen</a></div>`; }
+  const q = ITEM(A.ids[A.i]); if (!q){ st.active=null; touch(); return `<div class="empty">El examen en curso usaba preguntas que ya no existen. <a href="#examenes">Elegir otro examen</a></div>`; }
   const ord = A.ord[A.i], n = A.ids.length, sel = A.ans[A.i], shown = A.fb==="inm" && A.done[A.i];
   const letters="ABCD";
   const opts = ord.map((oi,k)=>{ let cls = sel===oi?"sel":"";
@@ -502,7 +510,11 @@ function vExamen(){
   ${A.fb==="fin"?`<div class="card"><div class="small muted" style="margin-bottom:8px">Navegación: azul = respondida, borde naranja = marcada${mixed?` · las preguntas ${nF+1} a ${n} son comportamentales`:""}</div><div class="palette">${A.ids.map((_,k)=>`<button data-go="${k}" class="${A.ans[k]!=null?"ans":""} ${A.flags[k]?"flag":""} ${k===A.i?"cur":""}">${k+1}</button>`).join("")}</div></div>`:""}
   </div>`;
 }
-function srcTag(s){ return /ISO|NIST|OWASP|CVSS|FIRST|CISA|RFC|CIS|Buenas|MITRE|ITIL|SecOps|Microsoft/.test(s)?"ESTÁNDAR":(/Convocatoria|Res\. 0?76|Res\. 133|PGN|TI-PO|PETI|PEI|DO-M|DO-PR|Protocolo|Código de Integridad/.test(s)?"MANUAL":"NORMA"); }
+function srcTag(s){
+  return /Convocatoria|Res\. 0?76|Res\. 133|PGN|TI-PO|PETI|PEI|DO-M|DO-PR|Protocolo|Código de Integridad|MIPG|Guía Función Pública/i.test(s) ? "MANUAL"
+    : (/^(Ley|Decreto|Constitución|C\.P\.|DL |Res\.|Resolución|Acuerdo|Circular|CONPES|Sentencia|CPACA|CGD)/i.test(s) ? "NORMA"
+    : (/ISO|NIST|OWASP|CVSS|FIRST|CISA|RFC|CIS|Buenas|MITRE|ITIL|SecOps|Microsoft|Criptografía|marco lógico|MGA|Evaluación financiera/i.test(s) ? "ESTÁNDAR" : "NORMA"));
+}
 function feedback(q, sel){
   if (q.sjt){
     const pts = sel==null||sel<0 ? 0 : q.p[sel];
@@ -540,8 +552,8 @@ function recordSJT(id, sel){
 }
 function finishExam(){
   const A = st.active; if (!A) return; clearInterval(timerInt);
-  const items = A.ids.map((id,k)=>{ const q=ITEM(id); const sel=A.ans[k]; return {id, q, sel, ok: q && !q.sjt && sel===0, pts: q && q.sjt ? (sel==null?0:q.p[sel]) : null}; }).filter(it=>it.q);
-  items.forEach((it,k)=>{ if (A.fb==="inm" && A.done[k]) return; if (it.q.sjt) recordSJT(it.id, it.sel); else recordAnswer(it.id, it.ok); });
+  const items = A.ids.map((id,k)=>{ const q=ITEM(id); const sel=A.ans[k]; return {id, q, sel, done:!!A.done[k], ok: q && !q.sjt && sel===0, pts: q && q.sjt ? (sel==null?0:q.p[sel]) : null}; }).filter(it=>it.q);
+  items.forEach(it=>{ if (A.fb==="inm" && it.done) return; if (it.q.sjt) recordSJT(it.id, it.sel); else recordAnswer(it.id, it.ok); });
   const F = items.filter(i=>!i.q.sjt), S = items.filter(i=>i.q.sjt);
   const ok = F.filter(x=>x.ok).length, n=F.length;
   const G=[0,0],E=[0,0]; F.forEach(it=>{ const t=it.q.nuc==="G"?G:E; t[1]++; if(it.ok) t[0]++; });
@@ -615,13 +627,6 @@ AFTER.examenes = () => {
 };
 
 /* ---------- Vista: Repaso espaciado ---------- */
-let deck = [], deckI = 0;
-function buildDeck(){
-  const due = dueKeys("f:");
-  const fresh = [];
-  LES.forEach(l=>{ if ((st.lessons[l.id]||{}).opened) l.flash.forEach((_,j)=>{ const k=`f:${l.id}:${j}`; if(!st.srs[k] && !due.includes(k)) fresh.push(k); }); });
-  deck = [...due, ...shuffle(fresh).slice(0, Math.max(0, 20-due.length))]; deckI = 0;
-}
 function vRepaso(){
   const dq = dueKeys("q:").length, df = ankiDue();
   const failed = Object.entries(st.q).filter(([,r])=>r.a>r.c).map(([id,r])=>({q:QBY[id],r})).filter(x=>x.q).sort((a,b)=>(b.r.a-b.r.c)-(a.r.a-a.r.c)).slice(0,10);
@@ -635,28 +640,13 @@ function vRepaso(){
   <div class="note">Las flashcards ahora se estudian en <a href="#tarjetas">Tarjetas (Anki)</a>, con calificación de cuatro niveles. Aquí quedan las preguntas de examen que fallaste.</div>
   <div class="card"><h3>Conceptos por reforzar</h3>${failed.length?`<div class="scroll"><table class="t"><thead><tr><th>Pregunta</th><th>Fallos</th><th>Lección</th></tr></thead><tbody>${failed.map(x=>`<tr><td>${esc(x.q.q.slice(0,120))}${x.q.q.length>120?"…":""}</td><td class="mono">${x.r.a-x.r.c}/${x.r.a}</td><td><a href="#leccion-${x.q.l}">${LBY[x.q.l].num}</a></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">Sin fallos registrados todavía.</div>`}</div></div>`;
 }
-function renderDeck(){
-  const box = $("#deck"); if (!box) return;
-  if (!deck.length){ box.innerHTML = `<div class="empty">No hay tarjetas pendientes. Abre lecciones nuevas para sumar tarjetas.</div>`; return; }
-  if (deckI >= deck.length){ box.innerHTML = `<div class="empty">Sesión terminada: ${deck.length} tarjetas. Vuelve mañana.</div>`; return; }
-  const k = deck[deckI], [,lid,j] = k.split(":"), l = LBY[lid], f = l.flash[+j];
-  box.innerHTML = `<div class="small muted">Tarjeta ${deckI+1} de ${deck.length} · Lección ${l.num}</div>
-   <div class="flash" id="fc"><div class="in"><div class="fa" style="font-size:1.05rem">${esc(f[0])}</div><div class="fb">${esc(f[1])}</div></div></div>
-   <div class="row"><button class="btn" data-g="0">No la sabía</button><button class="btn" data-g="1">Dudé</button><button class="btn pri" data-g="2">La sabía</button></div>`;
-  $("#fc").addEventListener("click",()=>$("#fc").classList.toggle("flip"));
-  $$("[data-g]",box).forEach(b=>b.addEventListener("click",()=>{ const g=+b.dataset.g;
-    if (g===0) st.srs[k]={b:0,d:todayKey(addDays(new Date(),1))};
-    else if (g===1){ st.srs[k] = st.srs[k] ? {...st.srs[k], d:todayKey(addDays(new Date(),1))} : {b:0,d:todayKey(addDays(new Date(),2))}; }
-    else { if (st.srs[k]) srsGrade(k,true); else st.srs[k]={b:1,d:todayKey(addDays(new Date(),INTERVALS[1]))}; }
-    touch(); deckI++; renderDeck(); }));
-}
-AFTER.repaso = () => { bindStart(); renderDeck(); };
+AFTER.repaso = () => bindStart();
 
 /* ---------- Tarjetas tipo Anki (algoritmo SM-2) ---------- */
 const ORG = (P.organigrama && P.organigrama.nodos) || [];
 const OBY = Object.fromEntries(ORG.map(n=>[n.id,n]));
 const kidsOf = id => ORG.filter(n=>n.padre===id);
-const normTxt = s => String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const normTxt = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const MOD_ORDER = (()=>{ const o=[]; (P.calendarioBase||[]).forEach(w=>{ if(w.mod && !o.includes(w.mod)) o.push(w.mod); }); P.modulos.forEach(m=>{ if(!o.includes(m.n)) o.push(m.n); }); return o; })();
 /* Solo se pregunta "quién está al frente" donde el cargo no se deduce del nombre de la dependencia */
 const LID_OK = new Set(["pg","vice","salas","sinst","sord","selec","iemp","sg","veed","dnie","dae","coord"]);
@@ -718,14 +708,23 @@ function schedule(c0, g){
 function ivlLabel(k, g){
   const {c, req} = schedule(st.anki[k], g);
   if (req) return req<=3 ? "< 1 min" : req<=6 ? "< 6 min" : "< 10 min";
-  const i=c.i; if (i<30) return i+" d"; if (i<365) return (Math.round(i/3)/10).toString().replace(".",",")+" mes"+(i>=45?"es":""); return (Math.round(i/36.5)/10).toString().replace(".",",")+" años";
+  const i=c.i;
+  if (i<30) return i+" d";
+  if (i<365){ const m = Math.round(i/3)/10; return m.toString().replace(".",",")+" mes"+(m===1?"":"es"); }
+  const y = Math.round(i/36.5)/10; return y.toString().replace(".",",")+" año"+(y===1?"":"s");
 }
 /* Llevar al mazo una tarjeta que se falló en otra parte (lección, organigrama) */
 function ankiFail(k){
   if (!CBY[k]) return; const s = st.anki[k], t=todayKey();
   st.anki[k] = s && s.q===2 ? {...s, q:1, s:0, ri:1, l:(s.l||0)+1, e:Math.max(1.3,s.e-0.2), d:t} : {...(s||{i:0,e:2.5,r:0,l:0}), q:1, s:0, d:t};
+  if (ses && (ses.dk==="all" || ses.dk===CBY[k].deck) && !ses.q.includes(k)) ses.q.splice(Math.min(1, ses.q.length), 0, k);
 }
-function ankiKnown(k){ if (!CBY[k] || st.anki[k]) return; st.anki[k] = {q:2,i:3,e:2.5,r:1,l:0,s:0,d:todayKey(addDays(new Date(),3))}; aLog().n++; }
+function ankiKnown(k){
+  if (!CBY[k] || st.anki[k]) return false;
+  st.anki[k] = {q:2,i:3,e:2.5,r:1,l:0,s:0,d:todayKey(addDays(new Date(),3))};
+  if (ses){ const idx = ses.q.indexOf(k); if (idx>0) ses.q.splice(idx, 1); }
+  return true;
+}
 
 let ses = null, ankiDeck = "all";
 function buildSession(dk){
@@ -783,9 +782,11 @@ function drawStudy(){
   $$("[data-orgsel]",box).forEach(a=>a.addEventListener("click",()=>{ orgSel=a.dataset.orgsel; orgTab="explorar"; }));
 }
 document.addEventListener("keydown", e=>{
-  if (!location.hash.startsWith("#tarjetas") || !ses || !ses.q.length) return;
+  if (!location.hash.startsWith("#tarjetas") || !ses) return;
   const tg = e.target; if (tg && (tg.tagName==="INPUT"||tg.tagName==="SELECT"||tg.tagName==="TEXTAREA")) return;
-  if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){ e.preventDefault(); ankiUndo(); return; }
+  if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){ if (ses.undo.length){ e.preventDefault(); ankiUndo(); } return; }
+  if (!ses.q.length) return;
+  if (tg && (tg.tagName==="BUTTON"||tg.tagName==="A")) return;
   if (e.key===" " || e.key==="Enter"){ e.preventDefault(); if (!ses.shown){ ses.shown=true; drawStudy(); } else ankiAnswer(3); return; }
   if (ses.shown && ["1","2","3","4"].includes(e.key)){ e.preventDefault(); ankiAnswer(+e.key); }
 });
@@ -793,7 +794,7 @@ function vTarjetas(){
   if (ses && ses.day!==todayKey()) ses=null;
   const L = st.alog[todayKey()]||{n:0,r:0,ok:0}, all = deckStats("all");
   let r30=0, ok30=0; for (let i=0;i<30;i++){ const x=st.alog[todayKey(addDays(new Date(),-i))]; if(x){ r30+=x.r; ok30+=x.ok; } }
-  const fc = []; const t0=todayKey(); for (let i=0;i<14;i++){ const d=todayKey(addDays(new Date(),i)); fc.push({d, n:Object.values(st.anki).filter(s=>i===0? s.d<=d : s.d===d).length}); }
+  const fc = []; for (let i=0;i<14;i++){ const d=todayKey(addDays(new Date(),i)); fc.push({d, n:Object.values(st.anki).filter(s=>i===0? s.d<=d : s.d===d).length}); }
   const mx = Math.max(1,...fc.map(x=>x.n));
   const decks = ANKI_DECKS().map(([dk,name])=>({dk,name,s:deckStats(dk)}));
   return `<div class="stack"><div class="head"><div><div class="eyebrow">Repetición espaciada tipo Anki · algoritmo SM-2</div><h1>Tarjetas</h1><p class="lead">Las flashcards y definiciones de todas las lecciones y el organigrama de la PGN, en mazos. Respondes de memoria, ves la respuesta y calificas qué tan fácil te fue: el intervalo crece con cada acierto y se reinicia cuando olvidas.</p></div></div>
@@ -861,8 +862,8 @@ function orgQuestion(type){
 }
 function startOrgRound(){
   const types = orgOpt.tipo==="mix" ? ["dep","sup","lid","mis","fun"] : [orgOpt.tipo];
-  const qs=[], seen=new Set(); let guard=0;
-  while (qs.length<orgOpt.n && guard++<400){ const q=orgQuestion(types[qs.length%types.length]); if(!q) continue; const key=q.type+q.n.id+q.stem; if(seen.has(key)) continue; seen.add(key); qs.push(q); }
+  const qs=[], seen=new Set(); let guard=0, ti=0;
+  while (qs.length<orgOpt.n && guard++<400){ const q=orgQuestion(types[ti++%types.length]); if(!q) continue; const key=q.type+q.n.id+q.stem; if(seen.has(key)) continue; seen.add(key); qs.push(q); }
   orgR = {qs, i:0, ans:[], done:false};
 }
 function orgPractice(){
@@ -871,6 +872,7 @@ function orgPractice(){
     <label class="f">Alcance<select id="oAlc">${[["all","Toda la entidad"],["central","Nivel central"],["territorial","Nivel territorial"]].map(([v,t])=>`<option value="${v}" ${orgOpt.alc===v?"selected":""}>${t}</option>`).join("")}</select></label>
     <label class="f">Preguntas<select id="oN">${[10,20,30].map(v=>`<option ${orgOpt.n===v?"selected":""}>${v}</option>`).join("")}</select></label></div>
     <div class="row"><button class="btn pri" id="oStart">Empezar ronda</button><span class="small muted">Cada fallo agrega la tarjeta correspondiente al mazo «Organigrama PGN» para repasarla hoy.</span></div></div>`;
+  if (!orgR.qs.length) return `<div class="card stack" style="gap:12px"><div class="empty">No hay preguntas disponibles para esa combinación de tipo y alcance.</div><div class="row"><button class="btn pri" id="oAgain">Cambiar filtros</button></div></div>`;
   if (orgR.done){ const ok=orgR.ans.filter(a=>a.ok).length, bad=orgR.ans.filter(a=>!a.ok);
     return `<div class="card stack" style="gap:12px"><div class="kpi"><div class="v">${ok}/${orgR.qs.length}</div><div class="l">Aciertos en la ronda (${fmtPct(pct(ok,orgR.qs.length))})</div></div>
       ${bad.length?`<div><h3>Para reforzar</h3><ul style="margin:0;padding-left:18px">${bad.map(a=>`<li><a href="#organigrama" data-sel="${a.q.n.id}" data-tab="explorar">${esc(a.q.n.nombre)}</a>: ${esc(a.q.ok)}</li>`).join("")}</ul></div>`:`<div class="note">Ronda perfecta.</div>`}
@@ -882,22 +884,27 @@ function orgPractice(){
     ${a?`<div class="note"><b>${a.ok?"Correcto.":"Incorrecto."}</b> ${esc(q.n.nombre)}. ${esc(q.type==="dep"||q.type==="sup"?q.n.dep:q.type==="lid"?"Al frente: "+q.n.lider+".":"Misión: "+q.n.mision)} <span class="small muted">(${esc(q.n.norma)})</span></div>
       <div class="row"><button class="btn pri" id="oNext">${orgR.i+1<orgR.qs.length?"Siguiente →":"Ver resultado"}</button></div>`:""}</div>`;
 }
-function vOrganigrama(){
+function orgHitsHtml(){
   const qn = normTxt(orgQuery.trim());
-  const hits = qn ? ORG.filter(n=>normTxt([n.nombre,n.lider,n.mision,...n.funciones,...(n.lista||[])].join(" ")).includes(qn)) : [];
+  if (!qn) return "";
+  const hits = ORG.filter(n=>normTxt([n.nombre,n.lider,n.mision,...n.funciones,...(n.lista||[])].join(" ")).includes(qn));
+  return `<div class="small muted">${hits.length} resultado${hits.length===1?"":"s"}</div><div class="row" style="gap:6px;margin-top:6px">${hits.map(n=>`<button class="btn sm ${n.id===orgSel?"pri":"ghost"}" data-sel="${n.id}">${esc(n.corto)}</button>`).join("")}</div>`;
+}
+function vOrganigrama(){
   return `<div class="stack"><div class="head"><div><div class="eyebrow">Estructura orgánica · ${esc((P.organigrama||{}).fuente||"")}</div><h1>Organigrama PGN</h1><p class="lead">Explora qué hace cada dependencia, quién está al frente y de quién depende, y ponte a prueba. Se muestran cargos, no nombres de personas, porque los titulares cambian.</p></div></div>
   <div class="row" role="tablist">${[["explorar","Explorar"],["practicar","Practicar"]].map(([k,t])=>`<button class="btn ${orgTab===k?"pri":""}" data-tab="${k}" role="tab" aria-selected="${orgTab===k}">${t}</button>`).join("")}</div>
   ${orgTab==="explorar" ? `<div class="og-grid"><div class="card stack" style="gap:12px">
       <label class="f">Buscar por nombre, cargo o función<input id="oQ" type="search" value="${esc(orgQuery)}" placeholder="Ej.: antecedentes, contratos, segunda instancia"></label>
-      ${qn?`<div><div class="small muted">${hits.length} resultado${hits.length===1?"":"s"}</div><div class="row" style="gap:6px;margin-top:6px">${hits.map(n=>`<button class="btn sm ${n.id===orgSel?"pri":"ghost"}" data-sel="${n.id}">${esc(n.corto)}</button>`).join("")}</div></div>`:""}
+      <div id="oHits">${orgHitsHtml()}</div>
       <ul class="tree og">${orgTree("pg")}</ul></div>
     <div class="card og-side">${orgDetail()}</div></div>`
   : orgPractice()}</div>`;
 }
 AFTER.organigrama = () => {
+  const bindSel = (root=document) => $$("[data-sel]", root).forEach(b=>b.addEventListener("click",e=>{ if(b.dataset.tab) return; e.preventDefault(); orgSel=b.dataset.sel; keepScroll=true; render(); const s=$(".og-side"); if (s && window.innerWidth<900) s.scrollIntoView({behavior:"smooth"}); }));
   $$("[data-tab]").forEach(b=>b.addEventListener("click",e=>{ e.preventDefault(); orgTab=b.dataset.tab; if(b.dataset.sel) orgSel=b.dataset.sel; keepScroll=true; render(); }));
-  $$("[data-sel]").forEach(b=>b.addEventListener("click",e=>{ if(b.dataset.tab) return; e.preventDefault(); orgSel=b.dataset.sel; keepScroll=true; render(); const s=$(".og-side"); if (s && window.innerWidth<900) s.scrollIntoView({behavior:"smooth"}); }));
-  const qi=$("#oQ"); if (qi){ qi.addEventListener("input",e=>{ orgQuery=e.target.value; const pos=e.target.selectionStart; keepScroll=true; render(); const n=$("#oQ"); n.focus(); n.setSelectionRange(pos,pos); }); }
+  bindSel();
+  const qi=$("#oQ"); if (qi){ qi.addEventListener("input",e=>{ orgQuery=e.target.value; const box=$("#oHits"); if(box){ box.innerHTML=orgHitsHtml(); bindSel(box); } }); }
   const st0=$("#oStart"); if (st0){ $("#oTipo").addEventListener("change",e=>orgOpt.tipo=e.target.value); $("#oAlc").addEventListener("change",e=>orgOpt.alc=e.target.value); $("#oN").addEventListener("change",e=>orgOpt.n=+e.target.value); st0.addEventListener("click",()=>{ startOrgRound(); render(); }); }
   $$("[data-oi]").forEach(b=>b.addEventListener("click",()=>{ const q=orgR.qs[orgR.i], sel=q.opts[+b.dataset.oi], ok=sel===q.ok;
     orgR.ans[orgR.i]={sel,ok,q}; const r=st.org[q.n.id]||(st.org[q.n.id]={a:0,c:0}); r.a++; if(ok) r.c++; else ankiFail(q.card); touch(); keepScroll=true; render(); }));
@@ -1002,7 +1009,6 @@ function words(lines){ return lines.join(" ").split(/\s+/).length; }
 function vCarro(){
   const mods = Object.keys(P.audio).map(Number);
   const lines = carTab==="podcast"?podLines(carMod):carTab==="clase"?claseLines(carMod):null;
-  const parts = carTab==="clase" ? [] : null;
   return `<div class="stack"><div class="head"><div><div class="eyebrow">Audio para tus trayectos · una mano libre, ojos en la vía</div><h1>Modo carro</h1><p class="lead">Podcast de 5 minutos, clase larga y preguntas orales con respuesta y corrección en voz alta. Inicia la reproducción antes de arrancar.</p></div></div>
   <div class="row"><label class="f">Módulo<select id="carMod">${mods.map(m=>`<option value="${m}" ${m===carMod?"selected":""}>M${m} · ${esc(MBY[m].corto)}</option>`).join("")}</select></label>
    <div class="row" role="tablist">${[["podcast","Podcast 5 min"],["clase","Clase larga"],["oral","Preguntas orales"]].map(([k,t])=>`<button class="btn ${carTab===k?"pri":""}" data-tab="${k}" role="tab" aria-selected="${carTab===k}">${t}</button>`).join("")}</div>
@@ -1093,7 +1099,7 @@ AFTER.calendario = () => {
   $$("[data-ck]").forEach(c=>c.addEventListener("change",()=>{ st.cal.checks[c.dataset.ck]=c.checked; touch(); keepScroll=true; render(); }));
   $$("[data-note]").forEach(c=>c.addEventListener("change",()=>{ st.cal.notes[c.dataset.note]=c.value; touch(); }));
   $("#saveDate").addEventListener("click",()=>{ const v=$("#testDate").value; if(!v){ toast("Elige una fecha"); return; } modal("Recalcular calendario",`<p>La ruta se reorganizará hasta el ${esc(v)}, conservando el último mes para ejes y simulacros. Se reiniciarán las casillas y tareas editadas.</p>`,[{label:"Cancelar"},{label:"Recalcular",pri:true,fn:()=>{ st.cal.testDate=v; st.cal.checks={}; st.cal.custom={}; st.cal.notes={}; touch(); render(); }}]); });
-  $("#clearDate") && $("#clearDate").addEventListener("click",()=>{ st.cal.testDate=""; st.cal.checks={}; st.cal.custom={}; touch(); render(); });
+  $("#clearDate") && $("#clearDate").addEventListener("click",()=>{ modal("Volver a la ruta base","<p>Se restaurarán las 22 semanas originales y se reiniciarán las casillas, notas y tareas editadas.</p>",[{label:"Cancelar"},{label:"Restaurar",pri:true,fn:()=>{ st.cal.testDate=""; st.cal.checks={}; st.cal.custom={}; st.cal.notes={}; touch(); render(); }}]); });
   $$("[data-edit]").forEach(b=>b.addEventListener("click",()=>{ const i=+b.dataset.edit, w=weeks()[i];
     modal(`Editar semana ${i+1}`, `<label class="f">Una tarea por línea<textarea id="edT" style="min-height:160px">${esc(w.tareas.join("\n"))}</textarea></label>`, [{label:"Cancelar"},{label:"Guardar",pri:true,fn:()=>{}}]);
     const ta=$("#edT"); const btn=$$(".modal .btn.pri").pop(); btn.onclick=()=>{ const ts=ta.value.split("\n").map(s=>s.trim()).filter(Boolean); st.cal.custom[i]=ts.length?ts:undefined; if(!ts.length) delete st.cal.custom[i]; Object.keys(st.cal.checks).filter(k=>k.startsWith(i+"-")).forEach(k=>delete st.cal.checks[k]); touch(); $(".modal-bg").remove(); keepScroll=true; render(); }; }));
@@ -1123,8 +1129,9 @@ function vDatos(){
    <div id="expBox"></div>
    <p class="small muted mono">Tamaño actual del progreso: ${(size/1024).toFixed(1)} KB · ${st.exams.length} evaluaciones · ${Object.keys(st.q).length} preguntas respondidas</p></div>
   <div class="card stack" style="gap:10px"><h3 style="margin:0">Ajustes de simulacros</h3><div class="row">
-    <label class="f">Simulacro de 100 (min)<input type="number" id="simMin" min="30" max="300" value="${st.settings.simMin}"></label>
-    <label class="f">Examen final de 120 (min)<input type="number" id="finalMin" min="30" max="360" value="${st.settings.finalMin}"></label></div>
+    <label class="f">Simulacro completo 90 + 40 (min)<input type="number" id="udeaMin" min="30" max="360" value="${st.settings.udeaMin||DEF_MIN.udeaMin}"></label>
+    <label class="f">Simulacro de 100 (min)<input type="number" id="simMin" min="30" max="300" value="${st.settings.simMin||DEF_MIN.simMin}"></label>
+    <label class="f">Examen final 90 + 40 (min)<input type="number" id="finalMin" min="30" max="360" value="${st.settings.finalMin||DEF_MIN.finalMin}"></label></div>
     <p class="small muted">Ajústalos cuando la guía de la prueba escrita publique la duración oficial.</p></div>
   <div class="card stack" style="gap:10px"><h3 style="margin:0">Reiniciar</h3><p class="small muted">Borra todo el progreso de esta plataforma (en este navegador y en tu cuenta). Exporta antes si quieres conservarlo.</p><div><button class="btn" id="reset">Borrar mi progreso</button></div></div></div>`;
 }
@@ -1138,10 +1145,11 @@ AFTER.datos = () => {
   });
   $("#impF").addEventListener("change", e=>{ const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
     rd.onload=()=>{ try { const o=JSON.parse(rd.result); if(!o||o.v!==1||!o.q||!o.exams) throw 0;
-      modal("Importar progreso",`<p>El archivo tiene ${o.exams.length} evaluaciones y ${Object.keys(o.q).length} preguntas respondidas. Reemplazará el progreso actual.</p>`,[{label:"Cancelar"},{label:"Importar",pri:true,fn:()=>{ st=Object.assign(blank(),o); migrateAnki(); st.updatedAt=Date.now(); touch(); toast("Progreso importado"); render(); }}]);
+      modal("Importar progreso",`<p>El archivo tiene ${o.exams.length} evaluaciones y ${Object.keys(o.q).length} preguntas respondidas. Reemplazará el progreso actual.</p>`,[{label:"Cancelar"},{label:"Importar",pri:true,fn:()=>{ st=hydrate(o); migrateAnki(); st.updatedAt=Date.now(); touch(); toast("Progreso importado"); render(); }}]);
     } catch(err){ toast("El archivo no es un respaldo válido de la plataforma"); } }; rd.readAsText(f); });
-  $("#simMin").addEventListener("change",e=>{ st.settings.simMin=Math.max(30,+e.target.value||150); touch(); });
-  $("#finalMin").addEventListener("change",e=>{ st.settings.finalMin=Math.max(30,+e.target.value||180); touch(); });
+  $("#udeaMin").addEventListener("change",e=>{ st.settings.udeaMin=Math.max(30,Math.min(360,+e.target.value||DEF_MIN.udeaMin)); touch(); });
+  $("#simMin").addEventListener("change",e=>{ st.settings.simMin=Math.max(30,Math.min(300,+e.target.value||DEF_MIN.simMin)); touch(); });
+  $("#finalMin").addEventListener("change",e=>{ st.settings.finalMin=Math.max(30,Math.min(360,+e.target.value||DEF_MIN.finalMin)); touch(); });
   $("#reset").addEventListener("click",()=>modal("Borrar progreso","<p>Se borrarán evaluaciones, repaso, tiempo de estudio y calendario. No se puede deshacer.</p>",[{label:"Cancelar"},{label:"Borrar todo",pri:true,fn:()=>{ st=blank(); st.updatedAt=Date.now(); touch(); toast("Progreso borrado"); location.hash="#inicio"; render(); }}]));
 };
 

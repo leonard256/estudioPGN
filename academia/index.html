@@ -133,9 +133,11 @@ table.t th{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-
 .tag.EJEMPLO{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok)}
 .note{border-left:3px solid var(--gold);background:var(--gold-soft);padding:10px 14px;border-radius:0 8px 8px 0;font-size:.9rem;color:var(--ink)}
 .note.warn{border-color:var(--warn);background:var(--warn-soft)}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0;max-width:100%}
 textarea{width:100%;min-height:90px;resize:vertical}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:.86rem;color:var(--muted)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.86rem;color:var(--muted);min-width:0;max-width:100%}
+.les-row{text-decoration:none;color:inherit;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+@media (max-width:560px){.les-row{grid-template-columns:auto 1fr;gap:6px 12px}.les-row .pill{grid-column:2;justify-self:start}}
 .empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
 
 /* Lesson */
@@ -154,8 +156,9 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:.86rem;color:var(--
 .defs>div:nth-child(odd){font-weight:600}
 @media (max-width:560px){.defs{grid-template-columns:1fr}.defs>div:nth-child(odd){border-bottom:0;padding-bottom:0}}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
-.vs .side-a,.vs .side-b{background:var(--soft);padding:8px 12px;border-radius:8px;font-weight:600;font-size:.9rem}
+.vs .side-a,.vs .side-b{background:var(--soft);padding:8px 12px;border-radius:8px;font-weight:600;font-size:.9rem;min-width:0;overflow-wrap:anywhere}
 .vs .x{font-family:var(--f-mono);color:var(--gold-ink);font-size:.8rem}
+@media (max-width:560px){.vs{grid-template-columns:1fr}.vs .x{text-align:center}}
 .case{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .case summary{cursor:pointer;padding:10px 14px;background:var(--soft);font-weight:600;list-style:none}
 .case summary::-webkit-details-marker{display:none}

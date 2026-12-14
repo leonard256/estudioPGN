@@ -13,6 +13,32 @@ Lee este archivo al empezar. Al terminar, agrega una entrada **al principio** co
 
 ---
 
+## 2026-12-13 — Gemini
+**Hecho:**
+- Se inicializó el repositorio Git (`main`) y se subió el commit inicial a `https://github.com/leonard256/estudioPGN.git`.
+- Se auditó el proyecto completo y se corrigieron los bugs encontrados en `app.js`, `index.html` y bancos UdeA:
+  - **Organigrama:** corregido el estancamiento en 7 preguntas de la ronda mixta en «Nivel territorial» (ahora cubre las 10/20/29 disponibles), agregada guarda para rondas vacías y actualización incremental de resultados en `#oHits` para no perder foco ni teclado móvil al escribir en `#oQ`.
+  - **Tarjetas (Anki):** corregidos los atajos de teclado (`Enter`/`Espacio` ya no secuestran botones/enlaces con foco; `Ctrl+Z` funciona tras la última tarjeta), ajustados `ankiFail`/`ankiKnown` (no consume cuota de nuevas desde lecciones ni falsifica el toast si ya estaba programada, y sincroniza la cola activa) y corregida la pluralización de intervalos (`ivlLabel`).
+  - **Exámenes y ajustes:** agregado campo `udeaMin` en «Datos y respaldo», unificado `finalMin` en 240 min y corregida su etiqueta («90 + 40»), eliminada la doble llamada a `render()` al iniciar examen, guardado `touch()` al limpiar exámenes rotos, preservado índice `done` en `finishExam()` y mejorada la clasificación de `srcTag()`.
+  - **Métricas y estado:** agregado `hydrate()` para fusión profunda de `settings` y `cal` al cargar o importar JSON; ajustado `lessonMastery()` y `strengthsWeak()` para que lecciones con menos de 5 preguntas (`m1l12`, `m9l8`, `m12l2`) sí sumen dominio al completarse; corregida la etiqueta de núcleo de las lecciones del Módulo 13 («prueba comportamental · 20 %»).
+  - **Móvil (375 px) y UX:** agregado `min-width:0; max-width:100%` en `label.f` e inputs/selects (evita desborde de `#tCtx` en Tutor), apilado responsivo para `.vs` y filas de lección `.les-row`, y modal de confirmación + limpieza de notas al restaurar la ruta base en Calendario.
+  - **Limpieza y contenido:** eliminado código muerto de `#deck` en `vRepaso` y variables sin usar; actualizado `normTxt` a `\u0300-\u036f`; actualizados textos obsoletos en `vPlan`, `vConvocatoria`, `EXTRA_DIAGRAMS` y conteo de tarjetas en `AGENTS.md` (460); reemplazadas **in situ** (sin alterar IDs) 3 preguntas duplicadas en `q_u_m9.js` (`m9l6`) y `q_u_m1.js` (`m1l3`, `m1l6`).
+
+**Archivos cambiados:**
+- Código: `academia/app.js`, `academia/index.html`.
+- Datos: `academia/data/q_u_m9.js`, `academia/data/q_u_m1.js`.
+- Documentación: `AGENTS.md`, `PROGRESS.md`.
+
+**Pendiente o sin verificar:**
+- Verificación visual manual en navegador (escritorio y 375 px en Android Chrome) tras los ajustes de CSS y del buscador del Organigrama.
+- Por verificar en el texto vigente: ver `AGENTS.md` §7.
+
+**Sigue:** Módulo 8 (Constitución y estructura del Estado), o republicar primero estos ajustes en claude.ai desde Claude Code.
+
+**¿Requiere republicar el artifact?** Sí: hay correcciones en `academia/app.js`, `academia/index.html`, `q_u_m9.js` y `q_u_m1.js` pendientes de publicar en claude.ai.
+
+---
+
 ## 2026-12-13 — Claude Code
 **Hecho:**
 - Se agregó el Módulo 6: 5 lecciones, 46 preguntas, el bloque de caso SOC, el podcast y las preguntas orales.
