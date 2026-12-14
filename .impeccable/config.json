@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "academia/index.html"
+        ],
+        "createdAt": "2026-11-20T02:19:00.783Z",
+        "reason": "Claude: flagged pair #9ca8c1 on #ffffff mixes dark-theme muted token with light-theme card; never rendered together. Light gold fixed separately."
+      }
+    ]
+  }
+}

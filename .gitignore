@@ -1,0 +1,10 @@
+# Documentos fuente (pesados, de terceros o con material de examen): no se versionan
+*.pdf
+*.docx
+*.jpg
+*.png
+Recursos estudio/
+
+# Configuración local y cachés
+.claude/settings.local.json
+.impeccable/hook.cache.json
