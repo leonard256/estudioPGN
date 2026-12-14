@@ -13,6 +13,25 @@ Lee este archivo al empezar. Al terminar, agrega una entrada **al principio** co
 
 ---
 
+## 2026-12-13 — Claude Code (republicación)
+**Hecho:**
+- Se revisaron las correcciones de Gemini (commit `57e9d32`).
+- `node --check` pasa en todos los archivos. El validador de datos da 312 preguntas, 0 errores, pesos que suman 100 y 22 semanas.
+- Prueba en el navegador local: las 13 vistas cargan sin errores de consola. Funcionan el buscador del organigrama (mantiene el foco), la ronda territorial de 10 preguntas y la sesión de tarjetas con teclado. No hay desbordamiento a 375 px.
+- Se republicó el artifact: versión `1797213919-6b9a`, con `index.html`, `app.js`, `data/q_u_m1.js` y `data/q_u_m9.js`.
+
+**Archivos cambiados:** solo `PROGRESS.md`.
+
+**Pendiente o sin verificar:**
+- El guardado remoto en claude.ai no se probó; solo se puede hacer dentro del artifact.
+- Las 3 preguntas reemplazadas en `q_u_m1.js` y `q_u_m9.js` conservan sus ids. Si el usuario ya las había respondido, su historial se refiere a la versión anterior. El efecto es menor.
+
+**Sigue:** el Módulo 8 (Constitución y estructura del Estado).
+
+**¿Requiere republicar el artifact?** No.
+
+---
+
 ## 2026-12-13 — Gemini
 **Hecho:**
 - Se inicializó el repositorio Git (`main`) y se subió el commit inicial a `https://github.com/leonard256/estudioPGN.git`.
