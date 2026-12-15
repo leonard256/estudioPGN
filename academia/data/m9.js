@@ -12,7 +12,7 @@ PGN.lecciones.push(
     "<b>Los órganos de control son dos:</b> el <b>Ministerio Público</b> y la <b>Contraloría General de la República</b> (art. 117). La Contraloría vigila el uso de los recursos públicos (control fiscal). El Ministerio Público vigila la conducta oficial, protege los derechos humanos y defiende el interés público.",
     "<b>¿Quién ejerce el Ministerio Público?</b> El art. 118 dice que lo ejercen el <b>Procurador General de la Nación</b>, el <b>Defensor del Pueblo</b>, los procuradores delegados y los agentes del Ministerio Público ante las autoridades jurisdiccionales, los <b>personeros municipales</b> y los demás funcionarios que determine la ley. Por eso Ministerio Público y Procuraduría no son sinónimos: la Procuraduría es el máximo organismo del Ministerio Público, pero el Ministerio Público es más amplio.",
     "<b>¿Qué le corresponde al Ministerio Público?</b> Tres cosas, según el art. 118: (1) la guarda y promoción de los derechos humanos, (2) la protección del interés público y (3) la vigilancia de la conducta oficial de quienes desempeñan funciones públicas.",
-    "<b>La jerarquía interna.</b> El Procurador General es el <b>supremo director del Ministerio Público</b> (art. 275). Por eso el Defensor del Pueblo, aunque tiene su propia entidad, ejerce sus funciones bajo la suprema dirección del Procurador (art. 281). El DL 262 de 2000, art. 1, reitera que la Procuraduría es el máximo organismo del Ministerio Público y le reconoce autonomía administrativa, financiera y presupuestal.",
+    "<b>La jerarquía interna.</b> El Procurador General es el <b>supremo director del Ministerio Público</b> (art. 275). El Defensor del Pueblo también integra el Ministerio Público (art. 118), pero <b>ejerce sus funciones de manera autónoma</b>: así lo dice el art. 281, modificado por el art. 24 del Acto Legislativo 2 de 2015 (declarado exequible en la Sentencia C-029 de 2018). El texto original de 1991 decía que actuaba «bajo la suprema dirección del Procurador»; esa frase ya no está vigente y es una trampa frecuente en material de estudio desactualizado. El DL 262 de 2000, art. 1, reitera que la Procuraduría es el máximo organismo del Ministerio Público y le reconoce autonomía administrativa, financiera y presupuestal.",
     "<b>Capítulo constitucional de la PGN.</b> Los arts. 275 a 284 forman el capítulo del Ministerio Público: 275 (Procurador supremo director), 276 (elección), 277 (funciones del Procurador por sí o por delegados), 278 (funciones que ejerce directamente), 279 (la ley regula estructura, carrera, ingreso y retiro), 280 (agentes del MP con iguales calidades y derechos que los magistrados y jueces ante quienes actúan), 281 a 283 (Defensor del Pueblo) y 284 (acceso a la información sin reserva oponible, salvo excepciones de la Constitución y la ley).",
     "<b>Por qué importa para ti.</b> El art. 284 permite al Procurador y al Defensor requerir información a las autoridades sin que se les oponga reserva (salvo las excepciones constitucionales y legales). Esto se cruza con tu trabajo: la PGN recibe, custodia y produce información reservada y clasificada de terceros. Su seguridad no es un asunto técnico aislado, es condición para cumplir la misión constitucional."
   ],
@@ -37,6 +37,7 @@ PGN.lecciones.push(
   ],
   errores: [
     { a: "Ministerio Público", b: "Procuraduría", x: "La Procuraduría es el máximo organismo del Ministerio Público; el Ministerio Público también lo ejercen la Defensoría y las personerías." },
+    { a: "Texto original del art. 281 (1991)", b: "Art. 281 vigente (AL 2 de 2015)", x: "El original ponía al Defensor «bajo la suprema dirección del Procurador»; el vigente dice que ejerce sus funciones de manera autónoma. El Defensor sigue integrando el Ministerio Público (art. 118)." },
     { a: "Órgano de control", b: "Rama del poder", x: "Los órganos de control están fuera de las tres ramas (arts. 113 y 117)." },
     { a: "Ministerio Público", b: "Fiscalía", x: "La Fiscalía pertenece a la rama judicial y ejerce la acción penal; no es Ministerio Público ni órgano de control." }
   ],
@@ -68,7 +69,7 @@ PGN.lecciones.push(
   funcs: [16], horas: 2.5,
   objetivo: "Distinguir cómo se elige el Procurador, qué funciones ejerce por sí o mediante delegados (art. 277) y cuáles ejerce directamente (art. 278).",
   explicacion: [
-    "<b>Elección.</b> El Procurador General es elegido por el <b>Senado</b>, para un período de <b>cuatro años</b>, de terna integrada por candidatos del <b>Presidente de la República</b>, la <b>Corte Suprema de Justicia</b> y el <b>Consejo de Estado</b> (art. 276). Compara con el Defensor del Pueblo, a quien elige la <b>Cámara de Representantes</b> de terna del Presidente (art. 281).",
+    "<b>Elección.</b> El Procurador General es elegido por el <b>Senado</b>, para un período de <b>cuatro años</b>, de terna integrada por candidatos del <b>Presidente de la República</b>, la <b>Corte Suprema de Justicia</b> y el <b>Consejo de Estado</b> (art. 276). Compara con el Defensor del Pueblo, a quien elige la <b>Cámara de Representantes</b> para un <b>período institucional</b> de cuatro años, de terna del Presidente (art. 281, mod. AL 2 de 2015).",
     "<b>No reelección.</b> Desde el Acto Legislativo 02 de 2015, el art. 126 impide reelegir a quien haya ejercido en propiedad cargos como el de Procurador, y le impide ser nominado a otro de esos cargos o elegido por voto popular hasta un año después de cesar en funciones.",
     "<b>Dos listas de funciones, y no hay que confundirlas.</b> El art. 277 enumera funciones que el Procurador ejerce <b>por sí o por medio de sus delegados y agentes</b>. El art. 278 enumera las que ejerce <b>directamente</b>, es decir, que no puede delegar.",
     "<b>Art. 277 (por sí o por delegados):</b> 1) vigilar el cumplimiento de la Constitución, las leyes, las decisiones judiciales y los actos administrativos; 2) proteger los derechos humanos y asegurar su efectividad, con el auxilio del Defensor del Pueblo; 3) defender los intereses de la sociedad; 4) defender los intereses colectivos, en especial el ambiente; 5) velar por el ejercicio diligente y eficiente de las funciones administrativas; 6) ejercer vigilancia superior de la conducta oficial de quienes desempeñan funciones públicas, inclusive las de elección popular, ejercer preferentemente el poder disciplinario, adelantar investigaciones e imponer sanciones conforme a la ley; 7) intervenir en procesos y ante autoridades judiciales o administrativas cuando sea necesario en defensa del orden jurídico, el patrimonio público o los derechos y garantías fundamentales; 8) rendir anualmente informe de gestión al Congreso; 9) exigir a funcionarios públicos y particulares la información que considere necesaria; 10) las demás que determine la ley. Además, para cumplir sus funciones puede ejercer atribuciones de policía judicial e interponer las acciones que considere necesarias (parágrafo).",
@@ -257,7 +258,7 @@ PGN.lecciones.push(
   explicacion: [
     "<b>Por qué se confunden.</b> Todos 'vigilan' algo, pero cada uno controla un objeto distinto y genera una responsabilidad distinta. La pregunta clave es: ¿qué controla y qué consecuencia produce?",
     "<b>Procuraduría General.</b> Ministerio Público. Controla la <b>conducta oficial</b> de servidores y particulares con funciones públicas. Produce <b>responsabilidad disciplinaria</b>. También previene, interviene en procesos y protege derechos. Procurador elegido por el Senado (art. 276).",
-    "<b>Defensoría del Pueblo.</b> Parte del Ministerio Público, bajo la suprema dirección del Procurador (art. 281). Su foco es la <b>promoción, ejercicio y divulgación de los derechos humanos</b>: orienta a las personas, invoca el hábeas corpus e interpone tutelas, organiza y dirige la <b>defensoría pública</b>, interpone acciones populares, presenta proyectos de ley e informa al Congreso (art. 282). No sanciona. Defensor elegido por la Cámara de Representantes de terna del Presidente.",
+    "<b>Defensoría del Pueblo.</b> Parte del Ministerio Público (art. 118), pero el Defensor <b>ejerce sus funciones de manera autónoma</b> (art. 281, mod. AL 2 de 2015, art. 24); ya no actúa bajo la suprema dirección del Procurador. Su foco es la <b>promoción, ejercicio y divulgación de los derechos humanos</b>: orienta a las personas, invoca el hábeas corpus e interpone tutelas, organiza y dirige la <b>defensoría pública</b>, interpone acciones populares, presenta proyectos de ley e informa al Congreso (art. 282). No sanciona. Defensor elegido por la Cámara de Representantes, de terna del Presidente, para un período institucional de cuatro años.",
     "<b>Contraloría General de la República.</b> Órgano de control <b>fiscal</b> (art. 267): vigila la gestión fiscal de la administración y de los particulares o entidades que manejan fondos o bienes públicos. Produce <b>responsabilidad fiscal</b> (resarcir el daño patrimonial). Tras el Acto Legislativo 04 de 2019 el control fiscal es posterior y selectivo, y también preventivo y concomitante, sin coadministración. El Contralor es elegido por el Congreso en pleno para un período de cuatro años. La <b>Auditoría General de la República</b> vigila la gestión fiscal de las contralorías (art. 274).",
     "<b>Personerías municipales y distritales.</b> Ejercen Ministerio Público en el nivel local (art. 118): vigilan la conducta de los servidores municipales, defienden derechos y reciben quejas. El personero es elegido por el concejo. La PGN tiene poder preferente sobre los asuntos disciplinarios que adelanten.",
     "<b>Fiscalía General de la Nación.</b> No es órgano de control: pertenece a la <b>rama judicial</b> (art. 249 y ss.). Investiga delitos y acusa ante los jueces: genera <b>responsabilidad penal</b>. El Fiscal es elegido por la Corte Suprema de Justicia de terna del Presidente.",
@@ -286,7 +287,7 @@ PGN.lecciones.push(
   ],
   resumen: [
     "PGN: conducta oficial → disciplinaria.",
-    "Defensoría: derechos humanos, sin sanción; bajo suprema dirección del Procurador.",
+    "Defensoría: derechos humanos, sin sanción; integra el Ministerio Público, pero el Defensor actúa con autonomía (art. 281, mod. AL 2 de 2015).",
     "Contraloría: gestión fiscal → fiscal (AL 04 de 2019).",
     "Personerías: Ministerio Público local.",
     "Fiscalía: rama judicial → penal. Las responsabilidades son concurrentes."
@@ -295,7 +296,7 @@ PGN.lecciones.push(
     cols: ["Organismo", "Naturaleza", "Elección del titular", "Qué controla", "Responsabilidad"],
     filas: [
       ["Procuraduría", "Órgano de control, Ministerio Público", "Senado, terna Presidente–CSJ–CE, 4 años", "Conducta oficial", "Disciplinaria"],
-      ["Defensoría", "Ministerio Público, bajo dirección del Procurador", "Cámara, terna del Presidente, 4 años", "Efectividad de DD. HH.", "No sanciona"],
+      ["Defensoría", "Ministerio Público; Defensor autónomo (art. 281)", "Cámara, terna del Presidente, 4 años", "Efectividad de DD. HH.", "No sanciona"],
       ["Contraloría", "Órgano de control fiscal", "Congreso en pleno, 4 años", "Gestión fiscal y recursos públicos", "Fiscal"],
       ["Personería", "Ministerio Público local", "Concejo municipal", "Conducta de servidores locales y derechos", "Disciplinaria (local)"],
       ["Fiscalía", "Rama judicial", "Corte Suprema, terna del Presidente", "Delitos", "Penal (vía juez)"]
@@ -305,7 +306,7 @@ PGN.lecciones.push(
     ["¿Qué tipo de responsabilidad declara la Contraloría?", "Responsabilidad fiscal."],
     ["¿La Fiscalía es órgano de control?", "No, pertenece a la rama judicial."],
     ["¿Quién vigila la gestión fiscal de las contralorías?", "La Auditoría General de la República (art. 274)."],
-    ["¿Bajo qué dirección actúa el Defensor del Pueblo?", "Bajo la suprema dirección del Procurador General (art. 281)."]
+    ["¿El Defensor del Pueblo actúa bajo la dirección del Procurador?", "No. Desde el AL 2 de 2015 (art. 24, que modificó el art. 281) ejerce sus funciones de manera autónoma, aunque integra el Ministerio Público (art. 118)."]
   ]
 },
 {

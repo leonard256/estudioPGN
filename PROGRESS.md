@@ -13,6 +13,29 @@ Lee este archivo al empezar. Al terminar, agrega una entrada **al principio** co
 
 ---
 
+## 2026-12-14 — Claude Code (art. 281 vigente)
+**Hecho:**
+- El usuario mostró el texto vigente del art. 281 de la Constitución, modificado por el art. 24 del AL 2 de 2015 y declarado exequible en la C-029 de 2018: el Defensor del Pueblo ejerce sus funciones **de manera autónoma**. La frase «bajo la suprema dirección del Procurador» era del texto original y aparecía en el contenido.
+- Se corrigieron los siguientes textos, sin cambiar ids ni el orden:
+  - la pregunta `m9l1.7`, reescrita en el mismo lugar como trampa sobre el texto original frente al vigente;
+  - en la lección 9.1, el párrafo de jerarquía y un error frecuente nuevo, agregado al final de `errores`;
+  - en la lección 9.5, el párrafo de la Defensoría, el resumen, la fila de la tabla y la flashcard (mismo índice);
+  - la elección del Defensor, que ahora menciona el «período institucional»;
+  - la corrección oral del modo carro en `audio.js`.
+- Se republicó el artifact: versión `1797300526-83e8`, con `data/m9.js`, `data/q_m9.js` y `data/audio.js`.
+
+**Archivos cambiados:** `academia/data/m9.js`, `academia/data/q_m9.js`, `academia/data/audio.js`, `PROGRESS.md`.
+
+**Pendiente o sin verificar:**
+- El art. 118 sigue incluyendo al Defensor en el Ministerio Público y el art. 275 mantiene al Procurador como «supremo director del Ministerio Público». No se agregó doctrina sobre cómo conciliar ambos artículos.
+- Si el usuario ya había respondido `m9l1.7`, su historial corresponde a la versión anterior de la pregunta.
+
+**Sigue:** el Módulo 8.
+
+**¿Requiere republicar el artifact?** No.
+
+---
+
 ## 2026-12-14 — Claude Code (simulacros por partes)
 **Hecho:**
 - Los simulacros (90 + 40, 50, 100 y final) empiezan **sin tiempo** por defecto; el cronómetro queda como botón aparte («Con N min»). En un examen con cronómetro hay un botón «Quitar tiempo».
