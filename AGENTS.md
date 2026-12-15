@@ -44,7 +44,7 @@ EstudioPGN/
 │   ├── app.js                 ← toda la lógica (IIFE): estado, métricas, vistas, motor de exámenes, tarjetas, organigrama
 │   └── data/
 │       ├── meta.js            ← convocatoria, funciones del cargo, módulos y pesos, temario pendiente, calendario de 22 semanas
-│       ├── m9.js, m9b.js, m9c.js ← lecciones del Módulo 9 (PGN); m9c = 9.9 Código General Disciplinario y 9.10 inhabilidades, sanciones, notificaciones y recursos
+│       ├── m9.js, m9b.js, m9c.js ← lecciones del Módulo 9 (PGN); m9c = 9.9 a 9.11, Código General Disciplinario (9.10 inhabilidades, sanciones, notificaciones y recursos; 9.11 principios, deberes, prohibiciones, gravísimas y garantías)
 │       ├── m1a.js, m1b.js, m1c.js ← lecciones del Módulo 1 (Seguridad)
 │       ├── m6.js              ← lecciones del Módulo 6 (contratación TI, proyectos, indicadores)
 │       ├── m11_12.js          ← lecciones de los Módulos 11 y 12 (primera entrega)
@@ -154,13 +154,13 @@ Si agregas campos, añádelos en `blank()`; `migrateAnki()` muestra cómo migrar
   | Módulo | Contenido |
   |---|---|
   | M1 Seguridad | 13 lecciones |
-  | M9 PGN | 10 lecciones (9.6 es informativa) |
+  | M9 PGN | 11 lecciones (9.6 es informativa) |
   | M6 Contratación TI, proyectos e indicadores | 5 lecciones |
   | M13 Competencias | 2 lecciones y 40 ítems de juicio situacional |
   | M11 Gestión documental | 2 lecciones, primera entrega |
   | M12 Atención y ofimática | 3 lecciones, primera entrega |
 
-- **Banco:** 375 preguntas (M1 177, M9 128, M6 46, M12 14, M11 10), con 4 bloques de caso: portal, ransomware, continuidad y SOC.
+- **Banco:** 394 preguntas (M1 177, M9 147, M6 46, M12 14, M11 10), con 4 bloques de caso: portal, ransomware, continuidad y SOC.
 - **Tarjetas tipo Anki (SM-2):**
   - 460 tarjetas en mazos por módulo más el del organigrama;
   - calificación de 4 niveles, límite de nuevas por día y atajos de teclado;

@@ -13,6 +13,30 @@ Lee este archivo al empezar. Al terminar, agrega una entrada **al principio** co
 
 ---
 
+## 2026-12-14 — Claude Code (lección 9.11, resto del Código General Disciplinario)
+**Hecho:**
+- Se mapeó todo el Código (Ley 1952 de 2019, modificada por la Ley 2094 de 2021) frente a lo ya cubierto en las lecciones 9.9 y 9.10.
+- **Lección nueva 9.11** (al final de `data/m9c.js`) con lo que faltaba:
+  - principios rectores (arts. 4-22, incluida la cláusula de exclusión del art. 21);
+  - causales de exclusión de responsabilidad (art. 31) y renuncia a la prescripción (art. 34);
+  - deberes y prohibiciones pertinentes para TI (arts. 38 y 39; docencia de máximo 5 horas semanales dentro de la jornada);
+  - catálogo de faltas gravísimas (arts. 52-65, con detalle de los arts. 54, 55, 60 y 61);
+  - particulares (arts. 69-74);
+  - impedimentos y recusaciones, sujetos procesales (el quejoso no lo es), derechos del disciplinado, pruebas, confesión (reduce la sanción hasta la mitad o un tercio), nulidades, revocatoria directa y quejas temerarias.
+- **19 preguntas nuevas** de la 9.11, al final de `q_m9c.js`.
+- `app.js`: la clase larga del modo carro del M9 queda en tres partes: `[[0,4],[4,8],[8,11]]`.
+- Se republicó el artifact: versión `1797303618-d7dc`.
+
+**Archivos cambiados:** `academia/app.js`, `academia/data/m9c.js`, `academia/data/q_m9c.js`, `AGENTS.md`, `PROGRESS.md`.
+
+**Pendiente:**
+- Podcast y preguntas orales de las lecciones 9.9 a 9.11.
+- No se cubrió el régimen de notarios ni el de funcionarios judiciales (arts. 75-82 y 239-262): poco pertinente para el cargo.
+
+**¿Requiere republicar el artifact?** No.
+
+---
+
 ## 2026-12-14 — Claude Code (inhabilidades, notificaciones, ISO 27001 y MSPI)
 **Hecho:**
 - El usuario subió a `Recursos estudio/` la Ley 80 de 1993, la Ley 1474 de 2011, la Ley 1437 de 2011 y la carpeta `iso27001 y mspi/`, que incluye la UNE-EN ISO/IEC 27001:2022, el Documento Maestro del MSPI v5, las resoluciones 500 de 2021, 746 de 2022 y 2277 de 2025, el Decreto 612 de 2018, los Lineamientos de Gestión de Incidentes v5 y la Circular Única de la SIC.

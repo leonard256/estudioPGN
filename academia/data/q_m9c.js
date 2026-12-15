@@ -230,4 +230,101 @@ Q("m9l10",2,"n","Según el CPACA, NO procede el recurso de apelación contra las
 ["Sus decisiones sí son apelables ante el superior.","Sus decisiones sí son apelables ante el superior.","El art. 74 prevé excepciones."],
 "Art. 74 num. 2 del CPACA. Contra esas decisiones solo procede reposición.","Ley 1437 de 2011, art. 74");
 
+
+/* ---------- Lección 9.11: principios, deberes, prohibiciones, gravísimas y garantías ---------- */
+Q("m9l11",1,"c","Según el principio de investigación integral del Código General Disciplinario, la autoridad disciplinaria debe:",
+["Investigar con igual rigor los hechos que demuestran la falta y los que tienden a demostrar su inexistencia o eximir de responsabilidad","Investigar solo los hechos que señala el quejoso","Concentrarse en probar la responsabilidad, porque la defensa le corresponde al investigado","Investigar todos los procesos de la entidad del disciplinado"],
+["La investigación no se limita a la queja.","La carga de la prueba es del Estado y debe buscar también lo favorable (arts. 13 y 147).","No es el alcance del principio."],
+"Art. 13 y art. 148 (imparcialidad del funcionario en la búsqueda de la prueba).","Ley 1952 de 2019, arts. 13 y 148");
+
+Q("m9l11",2,"n","Durante un proceso disciplinario entra en vigencia una ley que reduce la sanción prevista para la falta investigada. Según el Código:",
+["Se aplica la ley más favorable, aunque sea posterior, incluso a quien ya esté cumpliendo la sanción","Se aplica siempre la ley vigente al momento de la falta, sin excepción","Se aplica la ley nueva solo si el disciplinado no ha sido notificado del pliego","El funcionario escoge la ley que considere más justa"],
+["El principio de legalidad cede ante la favorabilidad.","El art. 8 no pone ese límite.","No es una elección discrecional."],
+"Art. 8: favorabilidad, salvo lo dispuesto en la Constitución.","Ley 1952 de 2019, art. 8");
+
+Q("m9l11",3,"k","Para apoyar una investigación disciplinaria, un técnico de la Oficina de Tecnología extrae y entrega el contenido del buzón personal de un servidor sin orden ni autorización. ¿Qué valor tiene esa prueba?",
+["Ninguno: es nula de pleno derecho por violar derechos fundamentales y debe excluirse, igual que las pruebas que se deriven de ella","Es válida porque los equipos son de la entidad","Es válida si el resultado confirma la falta","Solo pierde valor si el disciplinado la tacha de falsa"],
+["La propiedad del equipo no autoriza a violar la intimidad.","El resultado no subsana la ilicitud de la obtención.","No depende de una tacha de falsedad."],
+"Art. 21, cláusula de exclusión. Excepciones: fuente independiente, vínculo atenuado y descubrimiento inevitable.","Ley 1952 de 2019, art. 21",1);
+
+Q("m9l11",2,"n","¿Cuál de las siguientes es una causal de exclusión de la responsabilidad disciplinaria?",
+["Actuar con la convicción errada e invencible de que la conducta no constituye falta","Desconocer la norma por no haberla leído, aunque estaba publicada","Actuar por orden verbal de un superior contraria a la ley","Haber cometido la falta por primera vez"],
+["Ese error es vencible; permite sancionar a título de culpa si la falta lo admite.","La orden debe ser legítima, de autoridad competente y con las formalidades legales.","La ausencia de antecedentes es un atenuante, no una causal de exclusión (art. 50)."],
+"Art. 31 num. 8. Otras causales: fuerza mayor, caso fortuito, cumplimiento de un deber de mayor importancia, orden legítima, salvar un derecho, coacción ajena y miedo insuperables.","Ley 1952 de 2019, arts. 31 y 50");
+
+Q("m9l11",1,"n","Según el Código General Disciplinario, es deber de todo servidor público:",
+["Custodiar y cuidar la documentación e información a su cargo, e impedir su sustracción, destrucción, ocultamiento o utilización indebidos","Publicar en redes sociales la información de los procesos a su cargo","Entregar copia de los expedientes a quien lo solicite","Conservar copias personales de la información para trabajar desde la casa"],
+["Contraría la reserva y la prohibición de dar informes sin estar facultado.","Dar acceso a personas no autorizadas está prohibido (art. 39 num. 18).","La información solo se usa para los fines a que está afecta (art. 38 num. 5)."],
+"Art. 38 num. 6.","Ley 1952 de 2019, arts. 38 y 39");
+
+Q("m9l11",2,"n","Un servidor de la PGN quiere dictar clases en una universidad. Según el Código General Disciplinario, le está prohibido:",
+["Ejercer la docencia por más de cinco horas semanales dentro de la jornada laboral","Ejercer la docencia en cualquier horario","Recibir remuneración de una universidad privada por la docencia","Ejercer la docencia sin autorización del Procurador General"],
+["La docencia está exceptuada de las incompatibilidades (DL 262, art. 86).","El código no prohíbe la remuneración por docencia.","El código no exige esa autorización."],
+"Art. 39 num. 23, salvo lo previsto en la Ley Estatutaria de la Administración de Justicia.","Ley 1952 de 2019, art. 39 num. 23; DL 262 de 2000, art. 86");
+
+Q("m9l11",2,"n","Dar lugar al acceso o exhibir expedientes, documentos o archivos a personas no autorizadas es, según el Código:",
+["Una prohibición, cuyo incumplimiento es falta grave o leve, salvo que la conducta configure falta gravísima, como violar la reserva de la investigación","Una conducta permitida si el servidor es jefe de la dependencia","Un hecho sin relevancia disciplinaria si no hubo daño","Siempre una falta leve"],
+["La prohibición aplica a todo servidor.","La falta se configura por la conducta.","La gravedad depende de los criterios del art. 47 o de que esté descrita como gravísima."],
+"Art. 39 num. 18 y art. 67; art. 55 num. 1 para la reserva de la investigación.","Ley 1952 de 2019, arts. 39, 55 y 67");
+
+Q("m9l11",2,"n","Es falta gravísima relacionada con la contratación pública, según el Código General Disciplinario:",
+["Intervenir en la celebración de un contrato estatal con omisión de los estudios técnicos, financieros y jurídicos previos requeridos","Publicar los pliegos en el SECOP","Pedir aclaraciones a los proponentes dentro del término","Prorrogar un contrato con justificación y disponibilidad presupuestal"],
+["Es una obligación de publicidad.","Es una actuación permitida.","Es una actuación permitida."],
+"Art. 54 num. 2. En la estructuración de procesos de TI, el estudio técnico es parte de esos estudios previos.","Ley 1952 de 2019, art. 54");
+
+Q("m9l11",3,"k","El supervisor de un contrato de mesa de servicio de TI certifica como recibidos a satisfacción unos niveles de servicio que no se cumplieron. ¿Qué implicación disciplinaria tiene?",
+["Puede configurar falta gravísima, porque certificó como recibido a satisfacción lo que no se ejecutó a cabalidad","Ninguna, porque el incumplimiento es del contratista","Una falta leve por error de digitación","Solo responsabilidad fiscal, no disciplinaria"],
+["El supervisor responde por su propia conducta.","Certificar lo no ejecutado no es un simple error formal.","Las responsabilidades fiscal y disciplinaria son independientes."],
+"Art. 54 num. 6. Si el supervisor es un particular contratado para esa labor, también es disciplinable (art. 70).","Ley 1952 de 2019, arts. 54 y 70",1);
+
+Q("m9l11",3,"n","Un servidor encargado de alimentar el sistema de registro de antecedentes disciplinarios carga con tres meses de retraso las sanciones que le comunicaron. Según el Código:",
+["Hacer la anotación tardíamente está descrito como falta gravísima","Es solo una falta leve por mora","No hay falta si al final registró las sanciones","Es falta solo si alteró el contenido"],
+["La norma describe expresamente la anotación tardía como gravísima.","La anotación tardía está descrita en el catálogo de gravísimas.","El art. 55 num. 7 incluye omitir, alterar, suprimir o anotar tardíamente."],
+"Art. 55 num. 7. Para el asesor de TI: el sistema de registro debe controlar tiempos de anotación, integridad y trazabilidad.","Ley 1952 de 2019, art. 55 num. 7");
+
+Q("m9l11",2,"n","Emitir un concepto técnico con el fin de favorecer intereses propios o ajenos, en contravía del bien común o del ordenamiento jurídico, es:",
+["Falta gravísima","Falta leve, porque un concepto no es una decisión","Una conducta sin relevancia disciplinaria","Falta grave solo si se probó un pago"],
+["El art. 55 num. 11 incluye expresamente el concepto técnico o jurídico.","Está en el catálogo de gravísimas.","No exige probar un pago."],
+"Art. 55 num. 11.","Ley 1952 de 2019, art. 55");
+
+Q("m9l11",2,"n","Según el Código General Disciplinario, son disciplinables los particulares que:",
+["Ejercen funciones públicas, administran recursos públicos, cumplen labores de interventoría o supervisión en contratos estatales, o son auxiliares de la justicia","Prestan servicios públicos domiciliarios, en todos los casos","Tienen cualquier contrato con el Estado","Son proveedores de bienes de la entidad"],
+["Quienes solo prestan servicios públicos no son disciplinables, salvo que ejerzan funciones públicas.","El contrato por sí solo no los hace disciplinables.","Un proveedor no ejerce, por ese hecho, función pública."],
+"Art. 70. Responden solo por las faltas gravísimas del art. 72, con multa e inhabilidad (art. 73).","Ley 1952 de 2019, arts. 70, 72 y 73");
+
+Q("m9l11",2,"c","En el proceso disciplinario, el quejoso:",
+["No es sujeto procesal: puede ampliar la queja, aportar pruebas y recurrir el archivo y el fallo absolutorio","Es sujeto procesal con todas las facultades del investigado","Puede desistir y con ello terminar el proceso","Debe nombrar abogado para intervenir"],
+["Solo las víctimas de DD. HH., DIH o acoso laboral tienen esa calidad.","El desistimiento no extingue la acción (art. 32).","No se le exige abogado."],
+"Art. 110, parágrafo 1.","Ley 1952 de 2019, arts. 109 y 110");
+
+Q("m9l11",3,"n","Un investigado acepta los cargos durante la etapa de investigación, por una falta que no es de las del art. 52. ¿Qué beneficio obtiene?",
+["Las sanciones de inhabilidad, suspensión o multa se disminuyen hasta la mitad","Se archiva el proceso","La sanción se reduce en una tercera parte","Ninguno, porque la aceptación solo procede en el juzgamiento"],
+["La aceptación no elimina la responsabilidad.","La tercera parte es el beneficio en la etapa de juzgamiento.","Procede desde la apertura de la investigación."],
+"Art. 162: no admite retractación, salvo violación de derechos fundamentales.","Ley 1952 de 2019, art. 162");
+
+Q("m9l11",2,"n","Son causales de nulidad en el proceso disciplinario:",
+["La falta de competencia para proferir el fallo, la violación del derecho de defensa y las irregularidades sustanciales que afecten el debido proceso","Cualquier error de digitación en las providencias","La inconformidad del quejoso con la decisión","El cambio de funcionario durante el proceso"],
+["No toda irregularidad es sustancial; si el acto cumple su finalidad, no se anula (art. 203).","No es una causal.","No es por sí solo una causal."],
+"Art. 202. La nulidad solo se decreta si no hay otro medio para subsanar la irregularidad (art. 203).","Ley 1952 de 2019, arts. 202 y 203");
+
+Q("m9l11",3,"n","Un sancionado que no interpuso recursos contra su fallo quiere pedir su revocatoria directa. Según el Código:",
+["Puede pedirla por una sola vez, dentro de los cinco años siguientes a la ejecutoria, cuando el fallo infrinja manifiestamente las normas o vulnere derechos fundamentales","Puede pedirla cuantas veces quiera, en cualquier tiempo","No procede, porque los fallos disciplinarios son irrevocables","Solo procede si antes demanda ante lo contencioso"],
+["El art. 144 dice «por una única vez» y el art. 145 fija cinco años.","La revocatoria es una excepción a la cosa juzgada (art. 16).","Procede incluso si acudió al juez, mientras no haya sentencia definitiva."],
+"Arts. 143 a 145. La solicitud no revive los términos para demandar ni admite recursos (art. 146).","Ley 1952 de 2019, arts. 141-146");
+
+Q("m9l11",2,"n","Ante una queja manifiestamente temeraria o referida a hechos disciplinariamente irrelevantes, el funcionario:",
+["Se inhibe de plano de iniciar actuación, y contra esa decisión no procede recurso","Debe abrir indagación previa en todos los casos","Debe remitirla a la Fiscalía","Debe pedir al quejoso que la ratifique ante notario"],
+["La ley permite la decisión inhibitoria.","No es la regla del art. 209.","No es un requisito legal."],
+"Art. 209. La queja temeraria puede acarrear multa al quejoso de hasta 180 salarios mínimos diarios (art. 210).","Ley 1952 de 2019, arts. 209 y 210");
+
+Q("m9l11",3,"s","El jefe de la oficina de control disciplinario interno debe decidir un proceso contra un servidor que es su primo hermano. ¿Qué debe hacer?",
+["Declararse impedido y enviar la actuación al superior, que decide en tres días; la actuación se suspende mientras tanto","Decidir con imparcialidad y dejar constancia del parentesco","Delegar la decisión en un subalterno sin informar","Esperar a que el disciplinado lo recuse"],
+["El parentesco en cuarto grado de consanguinidad es causal de impedimento (art. 104).","Delegar no subsana el impedimento.","El deber de declararse impedido es del funcionario."],
+"Arts. 104 y 107. El primo hermano es pariente en cuarto grado de consanguinidad.","Ley 1952 de 2019, arts. 104 y 107");
+
+Q("m9l11",2,"n","En materia disciplinaria, la carga de la prueba corresponde a:",
+["El Estado","El investigado, que debe demostrar su inocencia","El quejoso","El jefe inmediato del investigado"],
+["Rige la presunción de inocencia (art. 14).","El quejoso solo aporta las pruebas que tenga.","No es la regla del art. 147."],
+"Art. 147. Las decisiones deben fundarse en pruebas legalmente producidas.","Ley 1952 de 2019, arts. 14 y 147");
+
 })();
