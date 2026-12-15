@@ -44,7 +44,7 @@ EstudioPGN/
 │   ├── app.js                 ← toda la lógica (IIFE): estado, métricas, vistas, motor de exámenes, tarjetas, organigrama
 │   └── data/
 │       ├── meta.js            ← convocatoria, funciones del cargo, módulos y pesos, temario pendiente, calendario de 22 semanas
-│       ├── m9.js, m9b.js, m9c.js ← lecciones del Módulo 9 (PGN); m9c = 9.9 Código General Disciplinario
+│       ├── m9.js, m9b.js, m9c.js ← lecciones del Módulo 9 (PGN); m9c = 9.9 Código General Disciplinario y 9.10 inhabilidades, sanciones, notificaciones y recursos
 │       ├── m1a.js, m1b.js, m1c.js ← lecciones del Módulo 1 (Seguridad)
 │       ├── m6.js              ← lecciones del Módulo 6 (contratación TI, proyectos, indicadores)
 │       ├── m11_12.js          ← lecciones de los Módulos 11 y 12 (primera entrega)
@@ -82,7 +82,7 @@ Todos los archivos de datos hacen `window.PGN = window.PGN || {}` y agregan a ar
 
 **Orden de carga de scripts: NO alterar el orden existente.**
 - **Por qué:** los ids de las preguntas se asignan en tiempo de carga como `<lección>.<contador>` (por ejemplo `m1l3.4`), y el progreso guardado del usuario está indexado por esos ids.
-- **Cómo agregar contenido:** pon los archivos nuevos **al final** de su grupo. Las lecciones van después de `m9c.js`; las preguntas, después de `q_m9c.js`; y siempre antes de `audio.js`, `organigrama.js` y `app.js`.
+- **Cómo agregar contenido:** pon los archivos nuevos **al final** de su grupo. Las lecciones van después de `m9c.js`; las preguntas, después de `q_m1d.js`; y siempre antes de `audio.js`, `organigrama.js` y `app.js`.
 - **Qué no hacer:** nunca insertes ni reordenes preguntas dentro de una lección que ya existe; agrega al final.
 
 **Claves del estado** (`st` en `app.js`):
@@ -154,13 +154,13 @@ Si agregas campos, añádelos en `blank()`; `migrateAnki()` muestra cómo migrar
   | Módulo | Contenido |
   |---|---|
   | M1 Seguridad | 13 lecciones |
-  | M9 PGN | 9 lecciones (9.6 es informativa) |
+  | M9 PGN | 10 lecciones (9.6 es informativa) |
   | M6 Contratación TI, proyectos e indicadores | 5 lecciones |
   | M13 Competencias | 2 lecciones y 40 ítems de juicio situacional |
   | M11 Gestión documental | 2 lecciones, primera entrega |
   | M12 Atención y ofimática | 3 lecciones, primera entrega |
 
-- **Banco:** 336 preguntas (M1 158, M9 108, M6 46, M12 14, M11 10), con 4 bloques de caso: portal, ransomware, continuidad y SOC.
+- **Banco:** 375 preguntas (M1 177, M9 128, M6 46, M12 14, M11 10), con 4 bloques de caso: portal, ransomware, continuidad y SOC.
 - **Tarjetas tipo Anki (SM-2):**
   - 460 tarjetas en mazos por módulo más el del organigrama;
   - calificación de 4 niveles, límite de nuevas por día y atajos de teclado;

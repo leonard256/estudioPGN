@@ -13,6 +13,33 @@ Lee este archivo al empezar. Al terminar, agrega una entrada **al principio** co
 
 ---
 
+## 2026-12-14 — Claude Code (inhabilidades, notificaciones, ISO 27001 y MSPI)
+**Hecho:**
+- El usuario subió a `Recursos estudio/` la Ley 80 de 1993, la Ley 1474 de 2011, la Ley 1437 de 2011 y la carpeta `iso27001 y mspi/`, que incluye la UNE-EN ISO/IEC 27001:2022, el Documento Maestro del MSPI v5, las resoluciones 500 de 2021, 746 de 2022 y 2277 de 2025, el Decreto 612 de 2018, los Lineamientos de Gestión de Incidentes v5 y la Circular Única de la SIC.
+- **Lección nueva 9.10** (al final de `data/m9c.js`): inhabilidades, incompatibilidades y conflicto de intereses (Constitución arts. 122 y 127-129, DL 262 arts. 85-86, Ley 1952 arts. 40-45 y 56, Ley 80 arts. 8-10, Ley 1474 art. 4), sanciones (arts. 48-50), notificaciones (arts. 120-129) y recursos (arts. 130-138), comparados con el CPACA (arts. 66-76).
+  - Dato clave verificado: el art. 3 de la Ley 1474 (2 años para asesorar a la entidad tras el retiro) fue derogado por el art. 265 de la Ley 1952. Hoy rige 1 año (Ley 1952, art. 56 num. 4).
+- **19 preguntas de la 9.10**, al final de `q_m9c.js`.
+- **19 preguntas de ISO 27001 y MSPI** (`data/q_m1d.js`, nuevo, después de `q_m9c.js`), para las lecciones 1.1, 1.2 y 1.8.
+- **Correcciones en el M1:**
+  - `m1a.js`, lección 1.2: en el MSPI v5 la tercera fase se llama **operación**, no «implementación». Se precisó lo que hace la Res. 2277 (actualiza el Anexo 1 y deroga guías anteriores: Guía 21, MSPI 3.0.2 y 4.0, roles, indicadores, activos, nube, autoevaluación de 2022) y se quitó la nota «articulado no revisado».
+  - `m1b.js`, lección 1.8: reporte de incidentes según la Res. 500, art. 9, y los Lineamientos v5 (niveles Muy Grave, Grave, Menos Grave y Menor; a quién se reporta cada uno; tiempos de atención; etapas del art. 17). El plazo de 15 días hábiles para avisar a la SIC quedó verificado en la Circular Única.
+- `app.js`: la clase larga del modo carro del M9 llega hasta la 9.10.
+- Se republicó el artifact: versión `1797303394-0c2e`.
+
+**Archivos cambiados:**
+- Código: `academia/index.html`, `academia/app.js`.
+- Datos: `academia/data/m9c.js`, `q_m9c.js`, `q_m1d.js` (nuevo), `m1a.js`, `m1b.js`.
+- Documentación: `AGENTS.md`, `PROGRESS.md`.
+
+**Pendiente o sin verificar:**
+- La fórmula de prioridad de los Lineamientos de incidentes no se llevó a preguntas, porque sus escalas no son claras en el texto extraído.
+- Podcast y preguntas orales de las lecciones 9.9 y 9.10.
+- Las otras guías de la carpeta MSPI (activos, riesgos, proveedores, nube, IA, indicadores, roles) se pueden usar para más preguntas del M1.
+
+**¿Requiere republicar el artifact?** No.
+
+---
+
 ## 2026-12-14 — Claude Code (Constitución y Código General Disciplinario)
 **Hecho:**
 - El usuario subió a `Recursos estudio/` la Constitución y las leyes 1952 de 2019 y 2094 de 2021, en textos compilados de Función Pública.

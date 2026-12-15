@@ -1020,7 +1020,7 @@ function speechText(s){
    .replace(/\bRes\.\s?/g,"Resolución ").replace(/\bDL\b/g,"Decreto Ley").replace(/\bDD\. HH\./g,"derechos humanos").replace(/\bAmd\b/g,"enmienda").replace(/\bpar\.\s?/g,"parágrafo ")
    .replace(/≤/g," menor o igual que ").replace(/≥/g," mayor o igual que ").replace(/→/g,", luego, ").replace(/·/g,", ").replace(/%/g," por ciento").replace(/\s+/g," ").trim();
 }
-const CLASE_PARTES = { 1: [[0,4],[4,8],[8,13]], 6: [[0,2],[2,5]], 9: [[0,4],[4,9]] };
+const CLASE_PARTES = { 1: [[0,4],[4,8],[8,13]], 6: [[0,2],[2,5]], 9: [[0,4],[4,10]] };
 let carPart = 0;
 function claseLines(n){
   const parts = CLASE_PARTES[n] || [[0,99]]; const [a,b] = parts[Math.min(carPart, parts.length-1)];

@@ -128,4 +128,106 @@ Q("m9l5",3,"n","La Fiscalía General de la Nación forma parte de la rama judici
 ["El período es de cuatro años y no lo elige el Senado.","Así se elige al Contralor (art. 267).","No es de libre nombramiento del Presidente; él solo envía la terna."],
 "Art. 249 de la Constitución. La Fiscalía tiene autonomía administrativa y presupuestal.","C.P. art. 249");
 
+
+/* ---------- Lección 9.10: régimen de inhabilidades, sanciones, notificaciones y recursos ---------- */
+Q("m9l10",1,"c","La diferencia entre inhabilidad e incompatibilidad es que:",
+["La inhabilidad impide acceder al cargo o contratar con el Estado; la incompatibilidad prohíbe ciertas actividades mientras se ejerce el cargo","La inhabilidad solo aplica a contratistas y la incompatibilidad solo a servidores","Ambas son sanciones disciplinarias impuestas en el fallo","La incompatibilidad se mira antes de la posesión y la inhabilidad después del retiro"],
+["Ambas figuras aplican a servidores y a quienes contratan con el Estado.","Son restricciones de origen constitucional o legal; la inhabilidad puede, además, derivarse de una sanción.","Es al revés: la inhabilidad se verifica para acceder; la incompatibilidad opera durante el ejercicio."],
+"La inhabilidad impide llegar; la incompatibilidad prohíbe hacer mientras se está en el cargo (y en algunos casos un tiempo después).","Ley 1952 de 2019, arts. 40-43; DL 262 de 2000, arts. 85-86");
+
+Q("m9l10",1,"n","Según el Código General Disciplinario, hay conflicto de intereses cuando tiene interés particular y directo en el asunto el servidor o, entre otros, sus parientes dentro del:",
+["Cuarto grado de consanguinidad, segundo de afinidad o primero civil","Segundo grado de consanguinidad, primero de afinidad o único civil","Tercer grado de consanguinidad y tercero de afinidad","Primer grado de consanguinidad únicamente"],
+["Se queda corto: el art. 44 llega hasta el cuarto grado de consanguinidad y el segundo de afinidad.","No son los grados del art. 44.","El art. 44 es más amplio en consanguinidad."],
+"Art. 44: también cubre al cónyuge, compañero permanente y socios de hecho o de derecho.","Ley 1952 de 2019, art. 44");
+
+Q("m9l10",1,"n","Los empleos de la Procuraduría General son incompatibles con el desempeño de otro empleo público o privado, salvo:",
+["La docencia y la investigación académica","Los cargos de elección popular","La gestión profesional de negocios ajenos","Las funciones de árbitro en asuntos particulares"],
+["El DL 262 no prevé esa excepción.","La gestión de negocios ajenos es otra incompatibilidad del mismo artículo.","Solo se permite si lo hace en razón de su empleo."],
+"Art. 86, parágrafo: en los numerales 1, 2 y 5 se exceptúan la docencia y la investigación académica.","DL 262 de 2000, art. 86");
+
+Q("m9l10",2,"n","¿Cuál de las siguientes es una inhabilidad para desempeñar empleos en la Procuraduría General según el Decreto Ley 262 de 2000?",
+["Haber sido sancionado por segunda vez con destitución o suspensión, mediante decisión ejecutoriada, dentro de los cinco años anteriores","Haber sido condenado por un delito culposo","Haber recibido una amonestación escrita","Haber trabajado antes en una empresa privada de tecnología"],
+["Los delitos políticos o culposos están exceptuados de la inhabilidad por condena.","La amonestación no genera inhabilidad.","No es una causal del art. 85."],
+"Art. 85 num. 6. Otras causales: condena a pena privativa de la libertad (salvo delitos políticos o culposos), delitos contra el patrimonio del Estado, interdicción, retiro por calificación insatisfactoria (dos años) y exclusión de la profesión.","DL 262 de 2000, art. 85");
+
+Q("m9l10",2,"n","Actuar en un asunto a pesar de estar incurso en una causal de inhabilidad, incompatibilidad o conflicto de intereses es, según el Código General Disciplinario:",
+["Una falta gravísima","Una falta leve, si no hubo daño","Una causal de nulidad sin consecuencia disciplinaria","Una falta grave en todos los casos"],
+["El art. 56 la incluye en el capítulo de faltas gravísimas.","Tiene consecuencias disciplinarias propias.","Está en el catálogo taxativo de gravísimas."],
+"Art. 56 num. 1, dentro del capítulo de faltas gravísimas (arts. 52 a 65).","Ley 1952 de 2019, art. 56");
+
+Q("m9l10",2,"n","Un servidor que deja su cargo en una entidad quiere asesorar, a título personal, a una empresa en asuntos relacionados con las funciones que ejercía frente a esa misma entidad. Según el Código General Disciplinario vigente, la prohibición dura:",
+["Un año desde la dejación del cargo, e indefinidamente respecto de los asuntos concretos que conoció","Dos años desde la dejación del cargo, sin excepción","Cinco años desde la dejación del cargo","Solo mientras esté en el cargo"],
+["Los dos años eran los de la Ley 1474 (art. 3), derogado por el art. 265 de la Ley 1952.","No es el término previsto.","La prohibición se extiende después del retiro."],
+"Art. 56 num. 4 de la Ley 1952. No confundir con la inhabilidad de dos años para contratar que el art. 4 de la Ley 1474 agregó a la Ley 80.","Ley 1952 de 2019, arts. 56 y 265",1);
+
+Q("m9l10",2,"n","Según el art. 122 de la Constitución, no pueden ser designados como servidores públicos ni contratar con el Estado quienes hayan sido condenados, en cualquier tiempo, por:",
+["Delitos que afecten el patrimonio del Estado","Cualquier contravención de tránsito","Delitos culposos de cualquier naturaleza","Infracciones al Código de Policía"],
+["No es una causal constitucional.","El art. 122 no se refiere a delitos culposos en general.","No es una causal constitucional."],
+"Inciso final del art. 122: incluye también delitos relacionados con grupos armados ilegales, lesa humanidad y narcotráfico, entre otros.","C.P. art. 122");
+
+Q("m9l10",2,"c","La sanción de suspensión e inhabilidad especial implica:",
+["La separación del cargo en que se cometió la falta y la imposibilidad de ejercer cualquier otro cargo público por el término señalado en el fallo","La terminación definitiva de la relación con la administración y la exclusión de la carrera","Un llamado de atención escrito que se registra en la hoja de vida","Una sanción pecuniaria"],
+["Eso es la destitución e inhabilidad general.","Eso es la amonestación escrita.","Eso es la multa."],
+"Art. 49 de la Ley 1952 (mod. Ley 2094, art. 10).","Ley 1952 de 2019, art. 49");
+
+Q("m9l10",1,"n","Las formas de notificación de las decisiones disciplinarias son:",
+["Personal, por estado electrónico, en estrados, por edicto y por conducta concluyente","Personal, por aviso y por publicación en el Diario Oficial","Solo personal y por correo certificado","Personal, por aviso, por estado y por emplazamiento"],
+["El aviso es la figura del CPACA, no del Código Disciplinario.","El código prevé más formas.","El aviso y el emplazamiento no son formas del art. 120."],
+"Art. 120 de la Ley 1952 (mod. Ley 2094, art. 19).","Ley 1952 de 2019, art. 120");
+
+Q("m9l10",2,"n","En el proceso disciplinario, ¿cuál de estas decisiones debe notificarse personalmente?",
+["El pliego de cargos","El auto que ordena una prueba","La decisión de sustanciación que fija fecha para una diligencia","El auto que reconoce personería al defensor"],
+["Las decisiones de sustanciación se comunican por el medio más eficaz (art. 129).","Es de sustanciación y se comunica.","No está en la lista del art. 121."],
+"Art. 121: auto de apertura de investigación, vinculación, pliego de cargos y su variación, y fallos de instancia.","Ley 1952 de 2019, art. 121");
+
+Q("m9l10",3,"n","Se citó al disciplinable para notificarle personalmente el fallo de primera instancia y no compareció en los cinco días siguientes a la entrega de la comunicación. ¿Qué procede?",
+["Fijar edicto en la secretaría por tres días","Notificar por aviso, que se entiende surtido al día siguiente de su entrega","Declarar desierta la actuación","Publicar el fallo en un diario de amplia circulación"],
+["El aviso es la figura del CPACA (art. 69).","No existe esa consecuencia.","No es lo que prevé el art. 127."],
+"Art. 127 (mod. Ley 2094, art. 23). Si el investigado tiene defensor, la notificación se surte con él.","Ley 1952 de 2019, art. 127",1);
+
+Q("m9l10",3,"k","El defensor de un investigado aceptó por escrito ser notificado por correo electrónico. El pliego de cargos se le envió el lunes y él afirma que lo leyó el miércoles. ¿Desde cuándo se entiende surtida la notificación?",
+["Desde el lunes, fecha en que el correo fue enviado","Desde el miércoles, cuando lo leyó","Desde que el defensor firme un acuse de recibo físico","Cinco días después del envío"],
+["La ley no ata la notificación a la lectura.","No se exige acuse físico.","Ese término es el de la comunicación por correo postal, no el de la notificación electrónica aceptada."],
+"Art. 122: la notificación se entiende surtida en la fecha que aparezca en el reporte del fax o en que el correo electrónico sea enviado. Para el sistema, esto exige conservar una constancia confiable de la fecha y hora de envío.","Ley 1952 de 2019, art. 122");
+
+Q("m9l10",2,"n","En el proceso disciplinario, los recursos de reposición y apelación contra una decisión notificada por escrito se interponen:",
+["Desde la expedición de la decisión hasta el vencimiento de los cinco días siguientes a la notificación","Dentro de los diez días siguientes a la notificación","Dentro de los tres días siguientes a la ejecutoria","En cualquier tiempo mientras no se archive el proceso"],
+["Diez días es el término del CPACA (art. 76).","No es el término del art. 131.","Los recursos tienen término preclusivo."],
+"Art. 131 (mod. Ley 2094, art. 25). Si se notifica en estrados, se interponen y sustentan en la audiencia.","Ley 1952 de 2019, art. 131");
+
+Q("m9l10",2,"c","El recurso de queja en el proceso disciplinario procede contra:",
+["La decisión que rechaza el recurso de apelación","El fallo de primera instancia","El auto que formula el pliego de cargos","La decisión que niega copias"],
+["Contra el fallo procede la apelación.","Contra el pliego no procede recurso (art. 222).","Contra la que niega copias procede la reposición (art. 133)."],
+"Art. 136 de la Ley 1952.","Ley 1952 de 2019, arts. 133, 136 y 222");
+
+Q("m9l10",3,"n","Un servidor sancionado con suspensión de seis meses apela el fallo; nadie más recurre. Al resolver, el superior considera que la falta merecía destitución. ¿Qué puede hacer?",
+["Confirmar, reducir o revocar la sanción, pero no agravarla","Imponer la destitución, porque la apelación le da competencia plena","Anular el proceso para volver a juzgar con una sanción mayor","Remitir el caso a la Corte Constitucional"],
+["La prohibición de la reformatio in pejus lo impide cuando el sancionado es apelante único.","No es una vía para agravar la sanción.","No tiene competencia en el trámite de apelación."],
+"Art. 135: prohibición de la reformatio in pejus.","Ley 1952 de 2019, art. 135");
+
+Q("m9l10",3,"k","Te designan en el comité evaluador de un proceso de soporte de red. Uno de los proponentes es una empresa cuyo gerente es tu cuñado. ¿Qué debes hacer?",
+["Declararte impedido por escrito antes de evaluar, porque hay conflicto de intereses","Evaluar con rigor y dejar constancia de tu imparcialidad","Pedir a la empresa que retire su oferta","Evaluar solo los aspectos técnicos y dejar los jurídicos a otro integrante"],
+["El conflicto existe por el parentesco, sin importar la intención; actuar a pesar de él es falta gravísima (art. 56).","No es tu función decidir sobre la participación del proponente.","El impedimento cubre toda la actuación en el asunto."],
+"El cuñado es pariente en segundo grado de afinidad: está dentro del art. 44. Declararse impedido protege el proceso y al servidor.","Ley 1952 de 2019, arts. 44 y 56",1);
+
+Q("m9l10",3,"k","Seis meses después de retirarse como director de una dependencia de la PGN, un exservidor presenta una oferta de consultoría de TI a la PGN. ¿Cuál es la valoración correcta?",
+["Está inhabilitado para contratar con la PGN, porque no ha transcurrido un año desde su retiro de un cargo del nivel directivo","Puede contratar, porque ya no es servidor público","Puede contratar si el valor es de mínima cuantía","Solo necesita autorización del Procurador General"],
+["La inhabilidad del art. 8 num. 2 lit. a de la Ley 80 se extiende un año después del retiro.","La cuantía no levanta la inhabilidad.","La ley no prevé esa autorización."],
+"Ley 80, art. 8 num. 2 lit. a: un año desde el retiro para quienes desempeñaron funciones en los niveles directivo, asesor o ejecutivo de la entidad contratante. Además, la Ley 1474 (art. 4) agregó dos años para exdirectivos cuando el objeto se relaciona con el sector donde sirvieron.","Ley 80 de 1993, art. 8; Ley 1474 de 2011, art. 4");
+
+Q("m9l10",2,"n","Si una inhabilidad sobreviene a un contratista durante la ejecución del contrato, la regla general de la Ley 80 es que:",
+["Cede el contrato, previa autorización escrita de la entidad, o, si no es posible, renuncia a su ejecución","El contrato se anula automáticamente","Termina de ejecutarlo y queda inhabilitado después","La entidad le impone una multa y continúa la ejecución"],
+["La ley prevé cesión o renuncia, no nulidad automática.","La inhabilidad sobreviniente obliga a ceder o renunciar.","No es la consecuencia prevista."],
+"Art. 9 de la Ley 80 (mod. Ley 2014 de 2019). Si la inhabilidad es por delitos contra la administración pública o actos de corrupción, no procede la renuncia y la entidad ordena la cesión unilateral.","Ley 80 de 1993, art. 9");
+
+Q("m9l10",3,"n","Una entidad territorial expide un acto administrativo particular dentro de un trámite general (no disciplinario) y el interesado no comparece a la notificación personal tras la citación. Según el CPACA, ¿qué procede?",
+["Notificar por aviso, que se considera surtido al finalizar el día siguiente al de su entrega","Fijar edicto por tres días en la secretaría","Notificar en estrados","Entender notificado el acto desde su expedición"],
+["El edicto es la figura del Código Disciplinario (art. 127).","Solo procede cuando la decisión se toma en audiencia.","Sin notificación el acto no produce efectos (art. 72)."],
+"CPACA, arts. 68 y 69. El recurso se interpone dentro de los diez días siguientes a la notificación por aviso (art. 76).","Ley 1437 de 2011, arts. 68, 69 y 76");
+
+Q("m9l10",2,"n","Según el CPACA, NO procede el recurso de apelación contra las decisiones de:",
+["Los ministros, directores de departamento administrativo, superintendentes y directores de los órganos constitucionales autónomos","Los jefes de oficina de las entidades del orden nacional","Los coordinadores de grupos internos de trabajo","Ningún funcionario: la apelación procede siempre"],
+["Sus decisiones sí son apelables ante el superior.","Sus decisiones sí son apelables ante el superior.","El art. 74 prevé excepciones."],
+"Art. 74 num. 2 del CPACA. Contra esas decisiones solo procede reposición.","Ley 1437 de 2011, art. 74");
+
 })();
