@@ -31,7 +31,11 @@ const isSit = q => q.t==="k" || q.t==="s";
 const GR = P.grupos || {};
 const lessonsOf = n => LES.filter(l=>l.mod===n);
 const qsOfLesson = id => P.preguntas.filter(q=>q.l===id);
-const qsOfMod = n => P.preguntas.filter(q=>q.mod===n);
+/* Lecciones informativas: se estudian y se evalúan solas, pero no entran en exámenes mixtos ni en las métricas de preparación */
+const INFO_LES = new Set(["m9l6"]);
+const isInfo = q => INFO_LES.has(q.l);
+const EXQ = P.preguntas.filter(q=>!isInfo(q));
+const qsOfMod = n => EXQ.filter(q=>q.mod===n);
 
 /* ---------- Estado y persistencia ---------- */
 const LSKEY = "pgnAcademy.v1";
@@ -107,9 +111,9 @@ function qAcc(ids){ let a=0,c=0; ids.forEach(id=>{ const r=st.q[id]; if(r&&r.h){
 function sjAcc(){ let a=0,pts=0; Object.values(st.sj||{}).forEach(r=>{ a+=r.a; pts+=r.pts; }); return {a, pts, p: a? pts/(3*a)*100 : null}; }
 function lessonAcc(id){ if (LBY[id] && LBY[id].mod===13){ const r=sjAcc(); return {a:r.a, c:null, p:r.p}; } return qAcc(qsOfLesson(id).map(q=>q.id)); }
 function lessonMastery(id){ const r=lessonAcc(id); const minA = LBY[id] && LBY[id].mod===13 ? 5 : Math.min(5, qsOfLesson(id).length || 5); return r.a>=minA ? r.p : 0; }
-function modMastery(n){ const ls=lessonsOf(n); if(!ls.length) return 0; return ls.reduce((s,l)=>s+lessonMastery(l.id),0)/ls.length; }
+function modMastery(n){ const ls=lessonsOf(n).filter(l=>!INFO_LES.has(l.id)); if(!ls.length) return 0; return ls.reduce((s,l)=>s+lessonMastery(l.id),0)/ls.length; }
 function globalPrep(){ const W=P.modulos.reduce((s,m)=>s+m.weight,0); return P.modulos.reduce((s,m)=>s+m.weight*modMastery(m.n),0)/W; }
-function totals(){ let a=0,c=0,G=[0,0],E=[0,0]; Object.entries(st.q).forEach(([id,r])=>{ const q=QBY[id]; if(!q) return; a+=r.a; c+=r.c; const t=q.nuc==="G"?G:E; t[0]+=r.c; t[1]+=r.a; }); return {a,c,G,E}; }
+function totals(){ let a=0,c=0,G=[0,0],E=[0,0]; Object.entries(st.q).forEach(([id,r])=>{ const q=QBY[id]; if(!q || isInfo(q)) return; a+=r.a; c+=r.c; const t=q.nuc==="G"?G:E; t[0]+=r.c; t[1]+=r.a; }); return {a,c,G,E}; }
 function hours(){ return Object.values(st.time).reduce((s,v)=>s+v,0)/3600; }
 function streak(){ let n=0, d=new Date(); if(!st.days[todayKey(d)]) d=addDays(d,-1); while(st.days[todayKey(d)]){ n++; d=addDays(d,-1); } return n; }
 function level(){
@@ -133,7 +137,7 @@ function lessonStatus(id){
   return {k:"",t:"Pendiente"};
 }
 function strengthsWeak(){
-  const arr = LES.filter(l=>l.mod!==13).map(l=>({l, r:lessonAcc(l.id), min:Math.min(5, qsOfLesson(l.id).length || 5)})).filter(x=>x.r.a>=x.min);
+  const arr = LES.filter(l=>l.mod!==13 && !INFO_LES.has(l.id)).map(l=>({l, r:lessonAcc(l.id), min:Math.min(5, qsOfLesson(l.id).length || 5)})).filter(x=>x.r.a>=x.min);
   const s = arr.filter(x=>x.r.p>=75).sort((a,b)=>b.r.p-a.r.p).slice(0,4);
   const w = arr.filter(x=>x.r.p<65).sort((a,b)=>a.r.p-b.r.p).slice(0,4);
   return {s,w};
@@ -372,7 +376,7 @@ function vModulo(n){
   <div class="head"><div><div class="eyebrow">Módulo ${n} · ${m.nucleo==="G"?"núcleo general":m.nucleo==="E"?"núcleo específico":"prueba comportamental"} · ${nq} ${n===13?"ítems de juicio situacional":"preguntas en el banco"}${m.parcial?" · primera entrega":""}</div><h1>${esc(m.titulo)}</h1></div>
   <div class="row">${n===13?`<button class="btn pri" data-start="comp">Práctica comportamental (20)</button><button class="btn" data-start="comp40">Simulacro de 40</button>`:`<button class="btn pri" data-start="modulo" data-mod="${n}">Examen del módulo (20)</button>`}${P.audio[n]?`<a class="btn" href="#carro">Modo carro</a>`:""}</div></div>
   <div class="stack" style="gap:10px">${ls.map(l=>{ const s=lessonStatus(l.id); return `<a class="card les-row" href="#leccion-${l.id}">
-    <span class="mono" style="font-size:1.1rem;color:var(--gold-ink)">${l.num}</span><div style="min-width:0"><b>${esc(l.titulo)}</b><div class="small muted">Funciones ${l.funcs.join(", ")} · ${l.horas} h · ${l.mod===13?"juicio situacional":qsOfLesson(l.id).length+" preguntas"}</div></div><span class="pill ${s.k}">${esc(s.t)}</span></a>`; }).join("")}</div>${pend}</div>`;
+    <span class="mono" style="font-size:1.1rem;color:var(--gold-ink)">${l.num}</span><div style="min-width:0"><b>${esc(l.titulo)}</b><div class="small muted">Funciones ${l.funcs.join(", ")} · ${l.horas} h · ${l.mod===13?"juicio situacional":qsOfLesson(l.id).length+" preguntas"}${INFO_LES.has(l.id)?" · informativa, fuera de los simulacros":""}</div></div><span class="pill ${s.k}">${esc(s.t)}</span></a>`; }).join("")}</div>${pend}</div>`;
 }
 AFTER.modulo = () => bindStart();
 
@@ -389,6 +393,7 @@ function vLeccion(id){
     <div class="eyebrow" style="margin-top:12px">Lección ${l.num} · ${MBY[l.mod].nucleo==="G"?"núcleo general, desde cero":MBY[l.mod].nucleo==="E"?"núcleo específico, nivel experto aplicado":"prueba comportamental · 20 %"} · ${l.horas} h</div>
     <h1 style="margin-top:4px">${esc(l.titulo)}</h1>
     <div class="row" style="margin-top:10px"><span class="pill ${st_.k}">${esc(st_.t)}</span>${l.funcs.map(f=>`<a class="pill gold" href="#convocatoria" title="${esc(P.manual.funciones[f-1])}">Función ${f}</a>`).join("")}</div></div>
+  ${INFO_LES.has(l.id)?`<p class="note warn"><b>Lección informativa.</b> Sirve para entender el concurso, pero es poco probable que la prueba escrita la evalúe: sus preguntas no entran en el quiz diario, los exámenes por módulo, los simulacros ni el examen final, y no cuentan en tu preparación global. Puedes practicarlas con su evaluación de dominio.</p>`:""}
   ${S(1, `<p class="note">${esc(l.objetivo)}</p>`)}
   ${S(2, `<div class="prose">${l.explicacion.map(p=>`<p>${tagify(p)}</p>`).join("")}</div>`)}
   ${S(3, `<div class="scroll"><table class="t"><tbody>${l.marco.map(m=>`<tr><td style="width:1%">${tagHtml(m.tag)}</td><td><b>${esc(m.ref)}</b><div class="small muted">${esc(m.txt)}</div></td></tr>`).join("")}</tbody></table></div><p class="small muted" style="margin-top:8px">Las normas marcadas como consultadas el 19-nov-2026 se verificaron en fuentes oficiales o normogramas. Las demás reflejan el texto conocido a la fecha de elaboración: confirma vigencia en SUIN-Juriscol o en el Gestor Normativo de Función Pública. Las normas ISO son de pago: confirma la redacción literal con tu ejemplar.</p>`)}
@@ -438,7 +443,7 @@ function pickUnits(pool, n){
   return out;
 }
 function pickFunctional(N){
-  const all = P.preguntas, nG = Math.round(N*G_SHARE);
+  const all = EXQ, nG = Math.round(N*G_SHARE);
   const take = (nuc,k) => {
     let sel = pickUnits(all.filter(q=>q.nuc===nuc && isSit(q)), k);
     if (sel.length<k){ const used=new Set(sel.map(q=>q.id)); sel = sel.concat(spread(all.filter(q=>q.nuc===nuc && !used.has(q.id) && !q.g), k-sel.length)); }
@@ -449,7 +454,7 @@ function pickFunctional(N){
 }
 const pickSJT = k => shuffle(P.sjt||[]).slice(0,k);
 function pickQuestions(type, opt={}){
-  const all = P.preguntas;
+  const all = EXQ;
   if (type==="leccion") return LBY[opt.les].mod===13 ? pickSJT(10) : shuffle(qsOfLesson(opt.les)).slice(0,10);
   if (type==="modulo") return opt.mod===13 ? pickSJT(20) : spread(qsOfMod(opt.mod), 20);
   if (type==="comp") return pickSJT(20);
@@ -459,7 +464,7 @@ function pickQuestions(type, opt={}){
     return shuffle(ids.map(id=>QBY[id]).filter(Boolean)).slice(0,15); }
   if (type==="custom"){ const p = all.filter(q=>(opt.nuc==="all"||q.nuc===opt.nuc) && (opt.lv==="all"||q.lv===+opt.lv) && (opt.t==="all"||(opt.t==="sit"?isSit(q):q.t===opt.t))); return spread(p, Math.min(+opt.n||15, p.length)); }
   if (type==="diario"){
-    const due = dueKeys("q:").map(k=>QBY[k.slice(2)]).filter(Boolean).slice(0,5);
+    const due = dueKeys("q:").map(k=>QBY[k.slice(2)]).filter(q=>q && !isInfo(q)).slice(0,5);
     const ids = new Set(due.map(q=>q.id));
     const rest = all.filter(q=>!ids.has(q.id) && !q.g).map(q=>{ const r=st.q[q.id]; const w = (!r? 3 : (r.a-r.c)*2 + (r.h&&r.h.slice(-1)==="0"?3:0) + 1) * (isSit(q)?1.5:1); return {q, k: Math.random()*w}; }).sort((a,b)=>b.k-a.k).map(x=>x.q);
     return shuffle([...due, ...rest.slice(0, 10-due.length)]);
@@ -612,9 +617,9 @@ function vExamenes(){
   const c = (type, desc, extra="") => `<div class="card stack" style="gap:8px"><h3 style="margin:0">${EX[type].title}</h3><p class="small muted">${desc}</p>${extra}</div>`;
   const hist = st.exams.slice().reverse().slice(0,30);
   const pend = (S, btns) => `<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><div><b>${esc(S.title)}</b><div class="small muted">Vas en la pregunta ${S.i+1} de ${S.ids.length} · ${S.ans.filter(x=>x!=null).length} respondidas${S.deadline?" · con cronómetro":""}${S.paused?" · pausado el "+new Date(S.paused).toLocaleDateString("es-CO"):""}</div></div><div class="row">${btns}</div></div>`;
-  const nSit = P.preguntas.filter(isSit).length, nSitG = P.preguntas.filter(q=>isSit(q)&&q.nuc==="G").length, nS=(P.sjt||[]).length;
+  const nSit = EXQ.filter(isSit).length, nSitG = EXQ.filter(q=>isSit(q)&&q.nuc==="G").length, nS=(P.sjt||[]).length;
   const res = e => e.pct!=null ? `<span class="pill ${e.pct>=65?"ok":"bad"}">${fmtPct(e.pct)}</span> <span class="small muted">${e.ok}/${e.n}</span>${e.cp?` <span class="pill">${fmtPct(pct(e.cp[0],e.cp[1]))} comp.</span>`:""}` : (e.cp?`<span class="pill">${fmtPct(pct(e.cp[0],e.cp[1]))} de puntos</span>`:"—");
-  return `<div class="stack"><div class="head"><div><div class="eyebrow">Banco: ${P.preguntas.length} preguntas funcionales (${nSit} situacionales, ${nSitG} del núcleo general) · ${nS} ítems comportamentales</div><h1>Exámenes y simulacros</h1>
+  return `<div class="stack"><div class="head"><div><div class="eyebrow">Banco: ${EXQ.length} preguntas funcionales (${nSit} situacionales, ${nSitG} del núcleo general) · ${nS} ítems comportamentales</div><h1>Exámenes y simulacros</h1>
   <p class="lead">Funcionales: cuatro opciones y una correcta. Comportamentales: tres opciones de 3, 2 y 1 punto. Los simulacros toman primero preguntas situacionales, como las del operador. Ninguna pregunta es oficial.</p></div></div>
   ${A||(st.saved||[]).length?`<div class="card stack" style="gap:8px"><h3 style="margin:0">Exámenes sin terminar</h3>
     ${A?pend(A, `<a class="btn sm pri" href="#examen">Retomar</a><button class="btn sm ghost" id="discard">Descartar</button>`):""}

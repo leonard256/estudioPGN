@@ -125,6 +125,7 @@ Si agregas campos, añádelos en `blank()`; `migrateAnki()` muestra cómo migrar
    - Se muestran **cargos, no nombres de personas**.
    - Solo se pregunta «¿de quién depende?» cuando la dependencia es expresa en la norma o en la estructura del art. 2 del DL 262. Por eso las Salas Disciplinarias, la Veeduría y las procuradurías judiciales están marcadas `expresa:false`.
 5. **Niveles del usuario:** se calculan solo con evaluaciones, nunca por haber leído una lección.
+   - **Lecciones informativas** (`INFO_LES` en `app.js`, hoy solo `m9l6`, reglas del concurso): sus preguntas no entran en el quiz diario, los exámenes por módulo, los simulacros ni el final, y no cuentan en la preparación global, el dominio del módulo, los aciertos por núcleo ni las fortalezas y debilidades. Se practican solo con su evaluación de dominio.
 6. **Calendario:**
    - 22 semanas, del 16-nov-2026 al 18-abr-2027.
    - Si se registra la fecha de la prueba, se recalcula conservando las últimas 4 semanas para la fase final.

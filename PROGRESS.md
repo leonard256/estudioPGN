@@ -13,6 +13,32 @@ Lee este archivo al empezar. Al terminar, agrega una entrada **al principio** co
 
 ---
 
+## 2026-12-14 — Claude Code (lección 9.6 informativa)
+**Hecho:**
+- El usuario preguntó por qué aparecían preguntas sobre el concurso mismo (puntajes, desempate, reclamaciones). Venían de la lección 9.6, que tiene 13 preguntas.
+- Se acordó sacarlas de los exámenes mixtos, porque es poco probable que la prueba escrita evalúe las reglas del concurso.
+- En `app.js` se agregó `INFO_LES = new Set(["m9l6"])`, `isInfo()` y `EXQ`, el banco sin lecciones informativas. `EXQ` se usa en:
+  - el quiz diario, incluidos los vencidos del repaso;
+  - el examen por módulo, mediante `qsOfMod`;
+  - los simulacros y el final, mediante `pickFunctional`;
+  - el examen personalizado;
+  - el contador del banco.
+- La lección también se excluyó de `modMastery`, `totals()` y `strengthsWeak()`.
+- La lección 9.6 conserva su evaluación de dominio, sus flashcards y su estado. Muestra una nota «Lección informativa», y en la lista del módulo aparece como «informativa, fuera de los simulacros».
+- Se verificó en el navegador local: 3 simulacros UdeA, el simulacro de 100, el diario y 2 exámenes del M9 tienen 0 preguntas de `m9l6`; la evaluación de la lección tiene 10. No hubo errores de consola.
+- Se republicó el artifact: versión `1797300996-8432`, con `app.js`.
+- Se agregó la regla en `AGENTS.md` §6.5.
+
+**Archivos cambiados:** `academia/app.js`, `AGENTS.md`, `PROGRESS.md`.
+
+**Pendiente o sin verificar:** el banco que cuentan los exámenes baja de 312 a 299 preguntas, y el M9 de 84 a 71. Las respuestas anteriores a preguntas de 9.6 siguen en el historial, pero ya no suman en las métricas.
+
+**Sigue:** el Módulo 8.
+
+**¿Requiere republicar el artifact?** No.
+
+---
+
 ## 2026-12-14 — Claude Code (art. 281 vigente)
 **Hecho:**
 - El usuario mostró el texto vigente del art. 281 de la Constitución, modificado por el art. 24 del AL 2 de 2015 y declarado exequible en la C-029 de 2018: el Defensor del Pueblo ejerce sus funciones **de manera autónoma**. La frase «bajo la suprema dirección del Procurador» era del texto original y aparecía en el contenido.
