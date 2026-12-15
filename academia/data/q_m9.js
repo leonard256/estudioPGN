@@ -125,7 +125,7 @@ Q("m9l3",3,"c","¿Por qué la Oficina de Tecnología, Innovación y Transformaci
 Q("m9l3",3,"n","Según la Ley 1712 de 2014, la información de una investigación disciplinaria puede ser reservada:",
 ["Mientras no se formule pliego de cargos","Por un término indefinido","Solo si el investigado es servidor de elección popular","Únicamente durante la etapa de juzgamiento"],
 ["La reserva tiene límites temporales y máximo legal de 15 años.","No depende de la clase de servidor.","El límite es el pliego de cargos, que precede al juzgamiento."],
-"Art. 19 lit. d de la Ley 1712: prevención, investigación y persecución de faltas disciplinarias mientras no se formule pliego de cargos.","Ley 1712 art. 19");
+"Art. 19 lit. d de la Ley 1712: prevención, investigación y persecución de faltas disciplinarias mientras no se formule pliego de cargos. Concuerda con el art. 115 del Código General Disciplinario, que extiende la reserva hasta el archivo definitivo cuando no hay pliego de cargos.","Ley 1712 art. 19");
 Q("m9l3",4,"k","Por los mismos hechos, un supervisor de un contrato de software certificó entregas inexistentes y la entidad pagó. ¿Qué afirmación es correcta?",
 ["Pueden concurrir responsabilidad disciplinaria (PGN), fiscal (Contraloría) y penal (Fiscalía y jueces), que son independientes","Solo puede haber una responsabilidad, la que se declare primero","La responsabilidad fiscal excluye la disciplinaria","La PGN debe esperar el fallo penal para iniciar la actuación disciplinaria"],
 ["Las responsabilidades son autónomas.","No se excluyen entre sí.","La actuación disciplinaria es autónoma y no depende del proceso penal."],

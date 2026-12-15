@@ -79,7 +79,7 @@ Fin del repaso. Repite: noventa y tres controles, cuatro temas; seis funciones d
       { q: "¿Qué resolución de MinTIC actualizó el MSPI en dos mil veinticinco?", a: "La dos mil doscientos setenta y siete.", c: "Sustituye el anexo uno de la Resolución quinientos. Lo alinea con la ISO veintisiete mil uno de dos mil veintidós." },
       { q: "¿Cuál es la función nueva del NIST CSF dos punto cero?", a: "Gobernar.", c: "Incluye la cadena de suministro, que antes estaba en identificar. Son seis funciones en total." },
       { q: "Información que protege la intimidad de las personas, ¿clasificada o reservada?", a: "Clasificada.", c: "Está en el artículo dieciocho de la Ley diecisiete doce. La reservada protege intereses públicos, artículo diecinueve." },
-      { q: "¿Plazo máximo de la reserva?", a: "Quince años.", c: "Lo fija el artículo veintidós de la Ley diecisiete doce. La reserva disciplinaria termina antes, con el pliego de cargos." },
+      { q: "¿Plazo máximo de la reserva?", a: "Quince años.", c: "Lo fija el artículo veintidós de la Ley diecisiete doce. La reserva disciplinaria termina antes, con el pliego de cargos o con el archivo definitivo." },
       { q: "¿Cuáles son las cuatro opciones de tratamiento de riesgos?", a: "Modificar, retener, evitar y compartir.", c: "Compartir no traslada la responsabilidad legal. Un seguro solo reparte el impacto financiero." },
       { q: "¿En qué línea de defensa está el asesor de seguridad?", a: "En la segunda.", c: "Acompaña y monitorea los riesgos de las dependencias. Control interno es la tercera línea." },
       { q: "Un CVSS de nueve punto uno, ¿qué severidad tiene?", a: "Crítica.", c: "Crítica va de nueve a diez. Alta va de siete a ocho punto nueve." },

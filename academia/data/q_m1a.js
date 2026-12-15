@@ -117,7 +117,7 @@ Q("m1l4",2,"n","¿Cuáles son los instrumentos de gestión de información públ
 "Ley 1712 de 2014 y Decreto 1081 de 2015.","Ley 1712/2014; Decreto 1081/2015");
 Q("m1l4",2,"n","¿Hasta qué momento es reservada la información de una investigación disciplinaria según la Ley 1712?",
 ["Hasta que se formule el pliego de cargos","Hasta el fallo de segunda instancia","Hasta que el investigado lo autorice","Por 15 años en todo caso"],["El límite legal es anterior.","No depende del investigado.","15 años es el máximo general, no la regla específica."],
-"Art. 19 lit. d.","Ley 1712/2014 art. 19");
+"Art. 19 lit. d de la Ley 1712. El art. 115 del Código General Disciplinario lo precisa: la actuación es reservada hasta la citación a audiencia con pliego de cargos o hasta el archivo definitivo.","Ley 1712/2014 art. 19; Ley 1952/2019 art. 115");
 Q("m1l4",3,"k","En el inventario de la PGN, todas las bases de datos aparecen con propietario 'Oficina de Tecnología'. ¿Qué consecuencia tiene?",
 ["Nadie con autoridad misional decide clasificación, accesos ni acepta riesgos; la gestión de riesgos y accesos queda sin responsable real","Mejora la seguridad porque TI conoce los sistemas","No tiene consecuencias si TI aplica los controles","Facilita la auditoría porque hay un solo responsable"],["Conocer el sistema no es tener autoridad sobre la información.","Los controles deben responder a decisiones del propietario.","Concentra responsabilidades sin autoridad."],
 "El propietario debe ser la dependencia que produce o usa la información.","ISO/IEC 27001:2022 A 5.9; 6.1.2");

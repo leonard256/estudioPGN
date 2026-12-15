@@ -13,6 +13,33 @@ Lee este archivo al empezar. Al terminar, agrega una entrada **al principio** co
 
 ---
 
+## 2026-12-14 — Claude Code (Constitución y Código General Disciplinario)
+**Hecho:**
+- El usuario subió a `Recursos estudio/` la Constitución y las leyes 1952 de 2019 y 2094 de 2021, en textos compilados de Función Pública.
+- Se contrastaron con esos textos todas las citas constitucionales y disciplinarias del contenido: arts. 23, 113, 116, 117, 118, 125, 126, 209, 249, 267, 274 y 275 a 284 de la Constitución, y la Ley 1952. Coinciden, salvo dos precisiones que se corrigieron:
+  1. **C-030 de 2023** (`m9l3`, exp. 4): ya no afirma una regla de memoria. Cita el art. 2 del CGD (mod. Ley 2094, art. 1): las sanciones se revisan ante lo contencioso, y para los servidores de elección popular la ejecución se supedita a la decisión judicial. Advierte que el texto compilado no anota la sentencia.
+  2. **Reserva disciplinaria**: a lo que dice la Ley 1712 se agregó el art. 115 del CGD (hasta la citación a audiencia con pliego de cargos o el archivo definitivo). Cambió en la aplicación de `m9l3`, la flashcard de `m1l4`, las justificaciones de `m9l3.9` y `m1l4.6` y una frase del podcast de M1.
+- **Lección nueva 9.9**, «La función disciplinaria: lo esencial del Código General Disciplinario» (`data/m9c.js`): poder preferente, competencias, control disciplinario interno, instrucción y juzgamiento, doble conformidad, ilicitud sustancial, dolo y culpa, faltas y sanciones, prescripción, etapas, suspensión provisional y reserva.
+- **24 preguntas nuevas** (`data/q_m9c.js`): 18 de la lección 9.9 y 6 constitucionales agregadas al final de `m9l1`, `m9l2` y `m9l5`, sobre los arts. 277 (policía judicial), 283, 126, 274, 267 y 249.
+- `index.html`: `m9c.js` va después de `m6.js` y `q_m9c.js` después de `q_m6.js`. En `app.js`, la clase larga del modo carro del M9 ahora llega hasta la 9.9 (`CLASE_PARTES[9]`).
+- Se republicó el artifact: versión `1797302262-aa01`.
+
+**Archivos cambiados:**
+- Código: `academia/index.html`, `academia/app.js`.
+- Datos: `academia/data/m9c.js` y `academia/data/q_m9c.js` (nuevos), `m9.js`, `m1a.js`, `q_m1a.js`, `q_m9.js`, `audio.js`.
+- Documentación: `AGENTS.md`, `PROGRESS.md`.
+
+**Pendiente o sin verificar:**
+- El alcance de la C-030 de 2023 sobre la expresión «funciones jurisdiccionales».
+- Podcast y preguntas orales de la lección 9.9.
+- El Módulo 8 (Constitución) sigue sin lecciones. Ya hay texto fuente en `Recursos estudio/constitución 1991.pdf`.
+
+**Sigue:** el Módulo 8, construido sobre el texto de la Constitución que subió el usuario.
+
+**¿Requiere republicar el artifact?** No.
+
+---
+
 ## 2026-12-14 — Claude Code (lección 9.6 informativa)
 **Hecho:**
 - El usuario preguntó por qué aparecían preguntas sobre el concurso mismo (puntajes, desempate, reclamaciones). Venían de la lección 9.6, que tiene 13 preguntas.

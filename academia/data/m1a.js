@@ -237,7 +237,7 @@ PGN.lecciones.push(
     ] },
   flash: [
     ["¿Qué artículo de la Ley 1712 define la información clasificada?", "El art. 18."],
-    ["¿Hasta cuándo es reservada la información de faltas disciplinarias?", "Mientras no se formule pliego de cargos (o no se haga efectiva la medida de aseguramiento en lo penal) — art. 19."],
+    ["¿Hasta cuándo es reservada la información de faltas disciplinarias?", "Mientras no se formule pliego de cargos (Ley 1712, art. 19). El CGD (art. 115) precisa: hasta la citación a audiencia con pliego de cargos o el archivo definitivo."],
     ["¿Plazo máximo de la reserva?", "15 años (art. 22 Ley 1712)."],
     ["¿Cuáles son los tres instrumentos de gestión de información pública?", "Registro de Activos de Información, Índice de Información Clasificada y Reservada, y Esquema de Publicación."],
     ["¿Qué control del Anexo A es el inventario?", "5.9."]
