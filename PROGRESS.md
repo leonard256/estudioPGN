@@ -13,6 +13,24 @@ Lee este archivo al empezar. Al terminar, agrega una entrada **al principio** co
 
 ---
 
+## 2026-12-14 — Claude Code (simulacros por partes)
+**Hecho:**
+- Los simulacros (90 + 40, 50, 100 y final) empiezan **sin tiempo** por defecto; el cronómetro queda como botón aparte («Con N min»). En un examen con cronómetro hay un botón «Quitar tiempo».
+- En los exámenes con calificación al final hay un botón **«Ver si quedó bien»**: muestra si la respuesta es correcta, por qué fallan las otras opciones y la fuente. Después la respuesta queda bloqueada. En la paleta, las preguntas revisadas se pintan de verde o de rojo (clases `.rok` y `.rbad`).
+- **Exámenes en pausa:** si hay un examen con avance y empiezas otro, el primero pasa a `st.saved` (máximo 8) en lugar de perderse. «Exámenes y simulacros» los lista con la pregunta en la que ibas, y botones para retomar o descartar.
+- Campos nuevos en el estado: `saved` en `blank()`, y `rev` y `paused` en cada examen activo. Los exámenes en curso que no tenían `rev` lo reciben al abrirlos.
+- Se republicó el artifact: versión `1797296823-f96a`, con `index.html` y `app.js`.
+
+**Archivos cambiados:** `academia/app.js`, `academia/index.html`, `PROGRESS.md`.
+
+**Pendiente o sin verificar:** solo pasó `node --check`. No se probó en el navegador porque esta sesión no tenía uno. Falta verificar en el celular (375 px) la fila de botones de la pregunta y la lista de exámenes sin terminar.
+
+**Sigue:** el Módulo 8.
+
+**¿Requiere republicar el artifact?** No.
+
+---
+
 ## 2026-12-13 — Claude Code (republicación)
 **Hecho:**
 - Se revisaron las correcciones de Gemini (commit `57e9d32`).

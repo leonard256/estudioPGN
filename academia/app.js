@@ -36,7 +36,7 @@ const qsOfMod = n => P.preguntas.filter(q=>q.mod===n);
 /* ---------- Estado y persistencia ---------- */
 const LSKEY = "pgnAcademy.v1";
 const blank = () => ({ v:1, created:Date.now(), updatedAt:0, lessons:{}, q:{}, exams:[], srs:{}, time:{}, days:{},
-  cal:{ testDate:"", checks:{}, notes:{}, custom:{} }, settings:{ pause:7, rate:1, simMin:150, finalMin:240, udeaMin:240, ankiNew:20, ankiOpened:false }, active:null, sj:{}, anki:{}, alog:{}, org:{} });
+  cal:{ testDate:"", checks:{}, notes:{}, custom:{} }, settings:{ pause:7, rate:1, simMin:150, finalMin:240, udeaMin:240, ankiNew:20, ankiOpened:false }, active:null, saved:[], sj:{}, anki:{}, alog:{}, org:{} });
 function hydrate(o){
   const b = blank();
   const s = Object.assign(b, o || {});
@@ -472,16 +472,30 @@ function startExam(type, opt={}){
   if (!qs.length){ toast(type==="repaso"?"No tienes preguntas falladas pendientes. ¡Bien!":"No hay preguntas con esos filtros."); return; }
   const cfg = EX[type];
   let title = cfg.title; if (type==="leccion") title += " · "+LBY[opt.les].num; if (type==="modulo") title += " "+opt.mod;
-  const mins = cfg.timer ? (+st.settings[cfg.timer] || DEF_MIN[cfg.timer]) : (type==="sim50" && opt.timed ? 75 : 0);
-  st.active = { type, opt, title, fb: cfg.fb, ids: qs.map(q=>q.id), ord: qs.map(q=>shuffle(q.sjt?[0,1,2]:[0,1,2,3])), ans: qs.map(()=>null), done: qs.map(()=>false), flags: qs.map(()=>false), i:0, start: Date.now(), deadline: mins? Date.now()+mins*60000 : 0 };
-  touch(); if (location.hash==="#examen") render(); else location.hash = "#examen";
+  const mins = !opt.timed ? 0 : (cfg.timer ? (+st.settings[cfg.timer] || DEF_MIN[cfg.timer]) : (type==="sim50" ? 75 : 0));
+  const parked = parkActive();
+  st.active = { type, opt, title, fb: cfg.fb, ids: qs.map(q=>q.id), ord: qs.map(q=>shuffle(q.sjt?[0,1,2]:[0,1,2,3])), ans: qs.map(()=>null), done: qs.map(()=>false), flags: qs.map(()=>false), rev: qs.map(()=>false), i:0, start: Date.now(), deadline: mins? Date.now()+mins*60000 : 0 };
+  touch(); if (parked) toast("El examen anterior quedó guardado en Exámenes y simulacros");
+  if (location.hash==="#examen") render(); else location.hash = "#examen";
+}
+/* Exámenes en pausa: el que está en curso pasa a st.saved si ya tiene avance. */
+const hasProgress = A => A && (A.i>0 || A.ans.some(x=>x!=null));
+function parkActive(){
+  const A = st.active; st.active = null; if (!hasProgress(A)) return false;
+  st.saved = st.saved || []; A.paused = Date.now(); st.saved.unshift(A); if (st.saved.length>8) st.saved = st.saved.slice(0,8);
+  return true;
+}
+function resumeSaved(k){
+  const A = (st.saved||[])[k]; if (!A) return;
+  st.saved.splice(k,1); parkActive(); st.active = A; touch(); location.hash = "#examen";
 }
 function bindStart(){ $$("[data-start]").forEach(b=>b.addEventListener("click",()=>startExam(b.dataset.start,{mod:+b.dataset.mod, les:b.dataset.les, timed:b.dataset.timed==="1"}))); }
 let timerInt=null;
 function vExamen(){
   const A = st.active; if (!A) return `<div class="empty">No hay un examen en curso. <a href="#examenes">Elegir un examen</a></div>`;
   const q = ITEM(A.ids[A.i]); if (!q){ st.active=null; touch(); return `<div class="empty">El examen en curso usaba preguntas que ya no existen. <a href="#examenes">Elegir otro examen</a></div>`; }
-  const ord = A.ord[A.i], n = A.ids.length, sel = A.ans[A.i], shown = A.fb==="inm" && A.done[A.i];
+  A.rev = A.rev || A.ids.map(()=>false);
+  const ord = A.ord[A.i], n = A.ids.length, sel = A.ans[A.i], shown = (A.fb==="inm" && A.done[A.i]) || (A.fb==="fin" && A.rev[A.i]);
   const letters="ABCD";
   const opts = ord.map((oi,k)=>{ let cls = sel===oi?"sel":"";
     if (shown && !q.sjt){ if (oi===0) cls="right"; else if (sel===oi) cls="wrong"; }
@@ -496,7 +510,7 @@ function vExamen(){
   const ctx = q.g && GR[q.g] ? `<div class="ctx"><b>${esc(GR[q.g].titulo)}</b>${esc(GR[q.g].ctx)}</div>` : "";
   return `<div class="stack">
   <div class="head"><div><div class="eyebrow">${esc(A.title)}${sect?" · "+sect:""}</div><h2>Pregunta ${A.i+1} de ${n}</h2></div>
-    <div class="row">${A.deadline?`<span class="timer mono" id="timer"></span>`:""}<span class="small muted">${answered} respondidas</span><button class="btn sm" id="exQuit">Salir</button><button class="btn sm pri" id="exEnd">Finalizar</button></div></div>
+    <div class="row">${A.deadline?`<span class="timer mono" id="timer"></span><button class="btn sm ghost" id="exNoTime">Quitar tiempo</button>`:""}<span class="small muted">${answered} respondidas</span><button class="btn sm" id="exQuit">Salir</button><button class="btn sm pri" id="exEnd">Finalizar</button></div></div>
   ${bar((A.i+1)/n*100)}
   <div class="card qbox">
     <div class="row" style="gap:6px">${pills}</div>
@@ -504,10 +518,10 @@ function vExamen(){
     <p class="qtext">${esc(q.q)}</p><div class="opts">${opts}</div>
     ${shown?feedback(q, sel):""}
     <div class="row" style="justify-content:space-between">
-      <div class="row">${A.i>0?`<button class="btn" id="exPrev">← Anterior</button>`:""}${A.fb==="fin"?`<button class="btn ghost" id="exFlag">${A.flags[A.i]?"Quitar marca":"Marcar para revisar"}</button>`:""}</div>
+      <div class="row">${A.i>0?`<button class="btn" id="exPrev">← Anterior</button>`:""}${A.fb==="fin" && !shown?`<button class="btn" id="exCheck" ${sel==null?"disabled":""}>Ver si quedó bien</button>`:""}${A.fb==="fin"?`<button class="btn ghost" id="exFlag">${A.flags[A.i]?"Quitar marca":"Marcar para revisar"}</button>`:""}</div>
       <div class="row">${A.fb==="inm" && !shown ? `<button class="btn pri" id="exAnswer" ${sel==null?"disabled":""}>Responder</button>` : (A.i<n-1?`<button class="btn pri" id="exNext">Siguiente →</button>`:`<button class="btn pri" id="exEnd2">Ver resultados</button>`)}</div>
     </div></div>
-  ${A.fb==="fin"?`<div class="card"><div class="small muted" style="margin-bottom:8px">Navegación: azul = respondida, borde naranja = marcada${mixed?` · las preguntas ${nF+1} a ${n} son comportamentales`:""}</div><div class="palette">${A.ids.map((_,k)=>`<button data-go="${k}" class="${A.ans[k]!=null?"ans":""} ${A.flags[k]?"flag":""} ${k===A.i?"cur":""}">${k+1}</button>`).join("")}</div></div>`:""}
+  ${A.fb==="fin"?`<div class="card"><div class="small muted" style="margin-bottom:8px">Navegación: azul = respondida, verde o rojo = ya revisada, borde naranja = marcada${mixed?` · las preguntas ${nF+1} a ${n} son comportamentales`:""}</div><div class="palette">${A.ids.map((_,k)=>`<button data-go="${k}" class="${A.ans[k]!=null?"ans":""} ${A.rev[k]?(ITEM(A.ids[k])&&ITEM(A.ids[k]).sjt?(ITEM(A.ids[k]).p[A.ans[k]]===3?"rok":"rbad"):(A.ans[k]===0?"rok":"rbad")):""} ${A.flags[k]?"flag":""} ${k===A.i?"cur":""}">${k+1}</button>`).join("")}</div></div>`:""}
   </div>`;
 }
 function srcTag(s){
@@ -528,17 +542,19 @@ function feedback(q, sel){
 AFTER.examen = () => {
   const A = st.active; if (!A) return;
   const go = i => { A.i=i; touch(); keepScroll=false; render(); };
-  $$(".opt").forEach(b=>b.addEventListener("click",()=>{ if (A.fb==="inm" && A.done[A.i]) return; A.ans[A.i]=+b.dataset.o; touch(); keepScroll=true; render(); }));
+  $$(".opt").forEach(b=>b.addEventListener("click",()=>{ if ((A.fb==="inm" && A.done[A.i]) || (A.fb==="fin" && A.rev[A.i])) return; A.ans[A.i]=+b.dataset.o; touch(); keepScroll=true; render(); }));
   $("#exAnswer") && $("#exAnswer").addEventListener("click",()=>{ A.done[A.i]=true; const id=A.ids[A.i]; if (SBY[id]) recordSJT(id, A.ans[A.i]); else recordAnswer(id, A.ans[A.i]===0); touch(); keepScroll=true; render(); });
   $("#exNext") && $("#exNext").addEventListener("click",()=>go(A.i+1));
   $("#exPrev") && $("#exPrev").addEventListener("click",()=>go(A.i-1));
+  $("#exCheck") && $("#exCheck").addEventListener("click",()=>{ if (A.ans[A.i]==null) return; A.rev[A.i]=true; touch(); keepScroll=true; render(); const f=$(".fb-box"); f && f.scrollIntoView({behavior:"smooth",block:"nearest"}); });
+  $("#exNoTime") && $("#exNoTime").addEventListener("click",()=>modal("Quitar el límite de tiempo","<p>El examen seguirá sin cronómetro y podrás terminarlo cuando quieras.</p>",[{label:"Cancelar"},{label:"Quitar tiempo",pri:true,fn:()=>{ A.deadline=0; clearInterval(timerInt); touch(); keepScroll=true; render(); }}]));
   $("#exFlag") && $("#exFlag").addEventListener("click",()=>{ A.flags[A.i]=!A.flags[A.i]; touch(); keepScroll=true; render(); });
   $$(".palette [data-go]").forEach(b=>b.addEventListener("click",()=>go(+b.dataset.go)));
   const end = () => { const un = A.ids.length - A.ans.filter(x=>x!=null).length;
     if (A.fb==="inm"){ const pend = A.done.filter(x=>!x).length; if (pend) modal("Finalizar", `<p>Quedan ${pend} preguntas sin responder; contarán como incorrectas o con 0 puntos.</p>`, [{label:"Seguir respondiendo"},{label:"Finalizar",pri:true,fn:finishExam}]); else finishExam(); return; }
     modal("Finalizar examen", un?`<p>Tienes ${un} pregunta${un>1?"s":""} sin responder. Contarán como incorrectas o con 0 puntos.</p>`:`<p>Respondiste todas las preguntas.</p>`, [{label:"Seguir revisando"},{label:"Calificar",pri:true,fn:finishExam}]); };
   $("#exEnd") && $("#exEnd").addEventListener("click",end); $("#exEnd2") && $("#exEnd2").addEventListener("click",end);
-  $("#exQuit").addEventListener("click",()=>modal("Salir del examen","<p>El examen quedará guardado y podrás retomarlo desde Exámenes y simulacros.</p>",[{label:"Cancelar"},{label:"Salir",pri:true,fn:()=>{ location.hash="#examenes"; }}]));
+  $("#exQuit").addEventListener("click",()=>modal("Salir del examen",`<p>El examen quedará guardado en la pregunta ${A.i+1} y podrás retomarlo desde Exámenes y simulacros.${A.deadline?" El cronómetro sigue corriendo mientras no estés; si no lo quieres, usa «Quitar tiempo».":""}</p>`,[{label:"Cancelar"},{label:"Salir",pri:true,fn:()=>{ location.hash="#examenes"; }}]));
   clearInterval(timerInt);
   if (A.deadline){ const tick=()=>{ const t=$("#timer"); if(!t){clearInterval(timerInt);return;} const s=Math.max(0,Math.round((A.deadline-Date.now())/1000)); t.textContent=`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; t.classList.toggle("low",s<600); if(s<=0){ clearInterval(timerInt); toast("Se acabó el tiempo"); finishExam(); } }; tick(); timerInt=setInterval(tick,1000); }
 };
@@ -595,20 +611,23 @@ function vExamenes(){
   const A = st.active;
   const c = (type, desc, extra="") => `<div class="card stack" style="gap:8px"><h3 style="margin:0">${EX[type].title}</h3><p class="small muted">${desc}</p>${extra}</div>`;
   const hist = st.exams.slice().reverse().slice(0,30);
+  const pend = (S, btns) => `<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><div><b>${esc(S.title)}</b><div class="small muted">Vas en la pregunta ${S.i+1} de ${S.ids.length} · ${S.ans.filter(x=>x!=null).length} respondidas${S.deadline?" · con cronómetro":""}${S.paused?" · pausado el "+new Date(S.paused).toLocaleDateString("es-CO"):""}</div></div><div class="row">${btns}</div></div>`;
   const nSit = P.preguntas.filter(isSit).length, nSitG = P.preguntas.filter(q=>isSit(q)&&q.nuc==="G").length, nS=(P.sjt||[]).length;
   const res = e => e.pct!=null ? `<span class="pill ${e.pct>=65?"ok":"bad"}">${fmtPct(e.pct)}</span> <span class="small muted">${e.ok}/${e.n}</span>${e.cp?` <span class="pill">${fmtPct(pct(e.cp[0],e.cp[1]))} comp.</span>`:""}` : (e.cp?`<span class="pill">${fmtPct(pct(e.cp[0],e.cp[1]))} de puntos</span>`:"—");
   return `<div class="stack"><div class="head"><div><div class="eyebrow">Banco: ${P.preguntas.length} preguntas funcionales (${nSit} situacionales, ${nSitG} del núcleo general) · ${nS} ítems comportamentales</div><h1>Exámenes y simulacros</h1>
   <p class="lead">Funcionales: cuatro opciones y una correcta. Comportamentales: tres opciones de 3, 2 y 1 punto. Los simulacros toman primero preguntas situacionales, como las del operador. Ninguna pregunta es oficial.</p></div></div>
-  ${A?`<div class="note">Tienes un examen en curso: <b>${esc(A.title)}</b> (${A.ans.filter(x=>x!=null).length}/${A.ids.length}). <a href="#examen">Retomarlo</a> · <a href="#examenes" id="discard">Descartarlo</a></div>`:""}
+  ${A||(st.saved||[]).length?`<div class="card stack" style="gap:8px"><h3 style="margin:0">Exámenes sin terminar</h3>
+    ${A?pend(A, `<a class="btn sm pri" href="#examen">Retomar</a><button class="btn sm ghost" id="discard">Descartar</button>`):""}
+    ${(st.saved||[]).map((S,k)=>pend(S, `<button class="btn sm pri" data-resume="${k}">Retomar</button><button class="btn sm ghost" data-drop="${k}">Descartar</button>`)).join("")}</div>`:""}
   <div class="grid g3">
-    ${c("udea",`Formato de referencia del operador: 90 funcionales (un tercio del núcleo general, bloques de caso juntos) y luego 40 comportamentales. Cronómetro de ${st.settings.udeaMin||DEF_MIN.udeaMin} minutos.`,`<button class="btn pri" data-start="udea">Empezar</button>`)}
+    ${c("udea",`Formato de referencia del operador: 90 funcionales (un tercio del núcleo general, bloques de caso juntos) y luego 40 comportamentales. Puedes ver si acertaste en cada pregunta y continuar otro día.`,`<div class="row"><button class="btn pri" data-start="udea">Sin tiempo</button><button class="btn" data-start="udea" data-timed="1">Con ${st.settings.udeaMin||DEF_MIN.udeaMin} min</button></div>`)}
     ${c("diario","10 preguntas con retroalimentación inmediata. Prioriza tus fallos pendientes, tus temas débiles y las situacionales.",`<button class="btn pri" data-start="diario">Empezar</button>`)}
     ${c("comp","20 ítems de juicio situacional con retroalimentación: ves cuántos puntos vale cada opción y por qué.",`<button class="btn pri" data-start="comp">Empezar</button>`)}
     ${c("modulo","20 preguntas de un módulo, repartidas entre sus lecciones.",`<div class="row"><select id="modSel">${P.modulos.filter(m=>m.estado==="listo").map(m=>`<option value="${m.n}">M${m.n} · ${esc(m.corto)}</option>`).join("")}</select><button class="btn pri" id="modGo">Empezar</button></div>`)}
-    ${c("sim50","50 funcionales (un tercio general). Resultados al final.",`<div class="row"><button class="btn pri" data-start="sim50">Sin tiempo</button><button class="btn" data-start="sim50" data-timed="1">Con 75 min</button></div>`)}
-    ${c("sim100",`100 funcionales con cronómetro de ${st.settings.simMin||DEF_MIN.simMin} minutos.`,`<button class="btn pri" data-start="sim100">Empezar</button>`)}
+    ${c("sim50","50 funcionales (un tercio general). Calificación al final; puedes revisar cada pregunta si quieres.",`<div class="row"><button class="btn pri" data-start="sim50">Sin tiempo</button><button class="btn" data-start="sim50" data-timed="1">Con 75 min</button></div>`)}
+    ${c("sim100",`100 funcionales, un tercio del núcleo general.`,`<div class="row"><button class="btn pri" data-start="sim100">Sin tiempo</button><button class="btn" data-start="sim100" data-timed="1">Con ${st.settings.simMin||DEF_MIN.simMin} min</button></div>`)}
     ${c("comp40","Los 40 ítems comportamentales con calificación al final, como en la prueba.",`<button class="btn pri" data-start="comp40">Empezar</button>`)}
-    ${c("final",`90 + 40 de todos los módulos disponibles, ${st.settings.finalMin||DEF_MIN.finalMin} minutos.`,`<button class="btn pri" data-start="final">Empezar</button>`)}
+    ${c("final",`90 + 40 de todos los módulos disponibles.`,`<div class="row"><button class="btn pri" data-start="final">Sin tiempo</button><button class="btn" data-start="final" data-timed="1">Con ${st.settings.finalMin||DEF_MIN.finalMin} min</button></div>`)}
     ${c("repaso","Solo preguntas que fallaste y que el repaso espaciado programó para hoy.",`<button class="btn pri" data-start="repaso">Empezar</button>`)}
   </div>
   <div class="card stack" style="gap:10px"><h3 style="margin:0">Práctica personalizada</h3><div class="row">
@@ -623,6 +642,8 @@ AFTER.examenes = () => {
   bindStart();
   $("#modGo").addEventListener("click",()=>startExam("modulo",{mod:+$("#modSel").value}));
   $("#pGo").addEventListener("click",()=>startExam("custom",{nuc:$("#pNuc").value,lv:$("#pLv").value,t:$("#pT").value,n:$("#pN").value}));
+  $$("[data-resume]").forEach(b=>b.addEventListener("click",()=>resumeSaved(+b.dataset.resume)));
+  $$("[data-drop]").forEach(b=>b.addEventListener("click",()=>modal("Descartar examen","<p>Se perderán las respuestas de este examen sin terminar.</p>",[{label:"Cancelar"},{label:"Descartar",pri:true,fn:()=>{ st.saved.splice(+b.dataset.drop,1); touch(); render(); }}])));
   $("#discard") && $("#discard").addEventListener("click",e=>{ e.preventDefault(); modal("Descartar examen","<p>Se perderán las respuestas de este examen en curso.</p>",[{label:"Cancelar"},{label:"Descartar",pri:true,fn:()=>{ st.active=null; touch(); render(); }}]); });
 };
 
