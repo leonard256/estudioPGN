@@ -41,7 +41,7 @@ const qsOfMod = n => EXQ.filter(q=>q.mod===n);
 const LSKEY = "pgnAcademy.v1";
 const blank = () => ({ v:1, created:Date.now(), updatedAt:0, lessons:{}, q:{}, exams:[], srs:{}, time:{}, days:{},
   cal:{ testDate:"", checks:{}, notes:{}, custom:{} }, settings:{ pause:7, rate:1, simMin:150, finalMin:240, udeaMin:240, ankiNew:20, ankiOpened:false }, active:null, saved:[], sj:{}, anki:{}, alog:{}, org:{},
-  perfil:null, diag:{ meta:null, A:null } });
+  perfil:null, diag:{ meta:null, A:null }, gen:0 });
 function hydrate(o){
   const b = blank();
   const s = Object.assign(b, o || {});
@@ -54,24 +54,73 @@ let st = blank();
 try { const raw = localStorage.getItem(LSKEY); if (raw) { const o = JSON.parse(raw); if (o && o.v===1) st = hydrate(o); } } catch(e) {}
 let persist = { mode:"local", msg:"Guardado solo en este navegador" };
 let docRef = null, remoteTimer = null, localTimer = null, saving = false, pendingRemote = false;
+let dirty = false, synced = false; /* dirty: hay cambios sin subir · synced: esta sesión ya leyó o escribió la cuenta */
+/* Última versión común con la cuenta. Sirve para saber si otro equipo guardó algo y qué cambió aquí. */
+const WHOLE = ["cal","settings","perfil","diag","active","saved"];
+const ser = v => JSON.stringify(v ?? null, (k,x) => k==="spent" ? undefined : x);
+const mkBase = o0 => { const o = hydrate(o0); return ({ at:o.updatedAt||0, f:Object.fromEntries(WHOLE.map(k=>[k, ser(o[k])])) }); };
+let base = mkBase(st);
 
-function touch(){ st.updatedAt = Date.now(); scheduleSave(); }
-function scheduleSave(){
+function touch(){ st.updatedAt = Date.now(); dirty = true; scheduleSave(); }
+/* minor: solo avanzó el reloj de estudio; se sube cada minuto para no escribir de más */
+function scheduleSave(minor){
   clearTimeout(localTimer); localTimer = setTimeout(saveLocal, 600);
-  if (docRef){ clearTimeout(remoteTimer); remoteTimer = setTimeout(saveRemote, 6000); }
+  if (!docRef || (minor && remoteTimer)) return;
+  clearTimeout(remoteTimer); remoteTimer = setTimeout(syncRemote, minor ? 60000 : 6000);
 }
 function saveLocal(){ try { localStorage.setItem(LSKEY, JSON.stringify(st)); } catch(e) {} }
-async function saveRemote(){
+async function readRemote(){
+  const snap = await Promise.race([ docRef.get(), new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout"}),10000)) ]);
+  if (!snap.exists) return null;
+  try { const r = JSON.parse(snap.data().json); return r && r.v===1 ? r : null; } catch(e) { return null; }
+}
+/* Lee la cuenta, combina si otro equipo guardó algo y sube solo si hay cambios. Nunca escribe sin leer antes. */
+async function syncRemote(){
+  clearTimeout(remoteTimer); remoteTimer = null;
   if (!docRef) return;
   if (saving){ pendingRemote = true; return; }
   saving = true;
   try {
-    trimState();
-    await docRef.set({ json: JSON.stringify(st), updatedAt: st.updatedAt });
+    const r = await readRemote();
+    if (r && (r.updatedAt||0) !== base.at) absorb(r); else if (!r && st.updatedAt) dirty = true;
+    synced = true;
+    if (dirty){
+      trimState(); const json = JSON.stringify(st); dirty = false;
+      try { await docRef.set({ json, updatedAt: st.updatedAt }); } catch(e) { dirty = true; throw e; }
+      base = mkBase(JSON.parse(json));
+    }
     setPersist("remote", "Guardado en tu cuenta de claude.ai (privado)");
-  } catch(e) { setPersist("local", "No se pudo guardar en tu cuenta ("+(e && e.code || "error")+"); queda en este navegador"); }
+  } catch(e) {
+    setPersist("local", "No se pudo sincronizar con tu cuenta ("+(e && e.code || "error")+"); queda en este navegador");
+    if (!remoteTimer) remoteTimer = setTimeout(syncRemote, 30000);
+  }
   saving = false;
-  if (pendingRemote){ pendingRemote = false; saveRemote(); }
+  if (pendingRemote){ pendingRemote = false; syncRemote(); }
+}
+/* Incorpora lo que guardó otro equipo */
+function absorb(r){
+  exClock(false);
+  const gl = st.gen||0, gr = r.gen||0; /* gen cambia al borrar o importar: la generación más nueva reemplaza todo */
+  if (gl > gr){ base = mkBase(r); dirty = true; return; }
+  if (gr > gl || !st.updatedAt || (synced && !dirty)){ st = hydrate(r); dirty = false; }
+  else { st = mergeState(st, hydrate(r)); st.updatedAt = Date.now(); dirty = true; }
+  base = mkBase(r); migrateAnki(); saveLocal();
+  if (!["#tutor","#carro"].includes(location.hash)){ keepScroll = true; render(); }
+}
+/* Combina dos progresos sin perder respuestas: a = este equipo, b = la cuenta */
+function mergeState(a, b){
+  const bNew = (b.updatedAt||0) > base.at, m = {...b, ...a};
+  WHOLE.forEach(k=>{ m[k] = ser(a[k])!==base.f[k] || !bNew ? a[k] : b[k]; });
+  const join = (x={}, y={}, win) => { const o={}; new Set([...Object.keys(x), ...Object.keys(y)]).forEach(k=>{ o[k] = !(k in y) ? x[k] : !(k in x) ? y[k] : win(x[k], y[k]); }); return o; };
+  const most = f => (x,y) => (x[f]||0)!==(y[f]||0) ? ((x[f]||0)>(y[f]||0) ? x : y) : (x.last||0)!==(y.last||0) ? ((x.last||0)>(y.last||0) ? x : y) : (bNew ? y : x);
+  m.q = join(a.q, b.q, most("a")); m.sj = join(a.sj, b.sj, most("a")); m.org = join(a.org, b.org, most("a"));
+  m.anki = join(a.anki, b.anki, most("r")); m.alog = join(a.alog, b.alog, most("r"));
+  m.time = join(a.time, b.time, Math.max); m.days = {...a.days, ...b.days};
+  m.lessons = join(a.lessons, b.lessons, (x,y)=>{ const o={...x,...y}; if (x.opened && y.opened) o.opened = Math.min(x.opened, y.opened); if (x.best!=null || y.best!=null) o.best = Math.max(x.best??0, y.best??0); if (x.evals || y.evals) o.evals = Math.max(x.evals||0, y.evals||0); return o; });
+  /* el repaso programado sigue a la respuesta que ganó: así no revive lo que ya salió del repaso */
+  m.srs = {}; new Set([...Object.keys(a.srs), ...Object.keys(b.srs)]).forEach(k=>{ const id=k.slice(2), src = m.q[id]===a.q[id] ? a : b; if (src.srs[k]) m.srs[k] = src.srs[k]; });
+  const ex = new Map(); [...b.exams, ...a.exams].forEach(e=>ex.set(e.id, e)); m.exams = [...ex.values()].sort((x,y)=>x.ts-y.ts);
+  return m;
 }
 function trimState(){
   if (st.exams.length > 300) st.exams = st.exams.slice(-300);
@@ -84,18 +133,14 @@ async function initRemote(){
     const [db, user] = await Promise.all([cl.use("db"), cl.use("user")]);
     if (!db || !user){ setPersist("local","Guardado solo en este navegador (inicia sesión en claude.ai para guardarlo en tu cuenta)"); return; }
     const id = await user.id();
-    const ref = db.collection("data/users/"+id).doc("estado");
-    const snap = await Promise.race([ ref.get(), new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout"}),10000)) ]);
-    docRef = ref;
-    if (snap.exists){
-      const d = snap.data();
-      try { const r = JSON.parse(d.json); if (r && r.v===1 && (r.updatedAt||0) > (st.updatedAt||0)) { st = hydrate(r); migrateAnki(); saveLocal(); render(); } } catch(e) {}
-    }
-    setPersist("remote","Guardado en tu cuenta de claude.ai (privado)");
-    if (st.updatedAt) saveRemote();
+    docRef = db.collection("data/users/"+id).doc("estado");
+    await syncRemote();
   } catch(e) { setPersist("local","Sin conexión con tu cuenta ("+(e&&e.code||"error")+"); guardado en este navegador"); }
 }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState==="hidden"){ saveLocal(); if (docRef){ clearTimeout(remoteTimer); saveRemote(); } } });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState==="hidden"){ exClock(false); if (dirty){ saveLocal(); syncRemote(); } }
+  else { exClock(onExam()); syncRemote(); } /* al volver, trae lo que se hizo en otro equipo */
+});
 
 /* ---------- Tiempo de estudio y racha ---------- */
 let lastInput = Date.now(), carActive = false;
@@ -105,7 +150,7 @@ setInterval(() => {
   if (!carActive && Date.now() - lastInput > 120000) return;
   const k = todayKey(); st.time[k] = (st.time[k]||0) + 15;
   if (st.time[k] >= 600) st.days[k] = true;
-  st.updatedAt = Date.now(); scheduleSave();
+  st.updatedAt = Date.now(); dirty = true; scheduleSave(true);
 }, 15000);
 
 /* ---------- Métricas ---------- */
@@ -118,8 +163,11 @@ function globalPrep(){ const W=P.modulos.reduce((s,m)=>s+m.weight,0); return P.m
 function totals(){ let a=0,c=0,G=[0,0],E=[0,0]; Object.entries(st.q).forEach(([id,r])=>{ const q=QBY[id]; if(!q || isInfo(q)) return; a+=r.a; c+=r.c; const t=q.nuc==="G"?G:E; t[0]+=r.c; t[1]+=r.a; }); return {a,c,G,E}; }
 function hours(){ return Object.values(st.time).reduce((s,v)=>s+v,0)/3600; }
 function streak(){ let n=0, d=new Date(); if(!st.days[todayKey(d)]) d=addDays(d,-1); while(st.days[todayKey(d)]){ n++; d=addDays(d,-1); } return n; }
+/* Evaluaciones que cuentan para nivel y promedios: 10 o más preguntas y no solo de lecciones informativas */
+const isInfoExam = e => (e.items||[]).length>0 && e.items.every(([id])=>QBY[id] && isInfo(QBY[id]));
+const ratedExams = () => st.exams.filter(e=>e.n>=10 && e.pct!=null && !isInfoExam(e));
 function level(){
-  const ex = st.exams.filter(e=>e.n>=10 && e.pct!=null);
+  const ex = ratedExams();
   if (!ex.length) return 1;
   const full = ex.filter(e=>["sim50","sim100","final","udea"].includes(e.type));
   const l2 = full.slice(-2);
@@ -151,6 +199,7 @@ function srsGrade(key, ok, hard){
   const cur = st.srs[key];
   if (!ok){ st.srs[key] = {b:0, d:todayKey(addDays(new Date(),1))}; return; }
   if (!cur) return; // solo se programa lo fallado o lo marcado
+  if (cur.d > todayKey()) return; // aún no vence: acertar antes de tiempo no alarga el intervalo
   if (hard){ cur.d = todayKey(addDays(new Date(),1)); return; }
   const b = cur.b+1;
   if (b >= INTERVALS.length){ delete st.srs[key]; return; }
@@ -268,6 +317,7 @@ function render(){
   if (r!=="carro") stopAudio();
   const view = $("#view");
   view.innerHTML = (V[r]||vInicio)();
+  exClock(onExam());
   const after = AFTER[r]; if (after) after(arg);
   if (!keepScroll) window.scrollTo(0,0); keepScroll=false;
 }
@@ -277,7 +327,7 @@ addEventListener("hashchange", render);
 
 /* ---------- Vista: Tablero ---------- */
 function vInicio(){
-  const T = totals(), lv = level(), gp = globalPrep(), ex = st.exams.filter(e=>e.n>=10 && e.pct!=null), SJ = sjAcc();
+  const T = totals(), lv = level(), gp = globalPrep(), ex = ratedExams(), SJ = sjAcc();
   const avg = ex.length ? ex.reduce((s,e)=>s+e.pct,0)/ex.length : null;
   const done = LES.filter(l=>(st.lessons[l.id]||{}).best>=65).length;
   const pendMods = P.modulos.filter(m=>m.estado!=="listo").length;
@@ -326,7 +376,7 @@ function vInicio(){
    antecedentes que el usuario ajusta. El reparto del tiempo es una sugerencia: no cambia los pesos del plan (meta.js). */
 const fmtN = v => v==null||isNaN(v) ? "—" : (Math.round(v*100)/100).toString().replace(".",",");
 function diagEstimate(){
-  const ex = st.exams.filter(e=>e.pct!=null && e.n>=20).slice(-3); if (!ex.length) return null;
+  const ex = ratedExams().filter(e=>e.n>=20).slice(-3); if (!ex.length) return null;
   const G=[0,0],E=[0,0]; ex.forEach(e=>{ G[0]+=e.G[0]; G[1]+=e.G[1]; E[0]+=e.E[0]; E[1]+=e.E[1]; });
   return { n:ex.length, p: ex.reduce((s,e)=>s+e.pct,0)/ex.length, pG: G[1]? G[0]/G[1]*100 : null, pE: E[1]? E[0]/E[1]*100 : null };
 }
@@ -540,16 +590,21 @@ function spread(pool, n){
 }
 /* Los bloques de caso (q.g) se mantienen juntos y en su orden. */
 function asUnits(list){ const units=[], seen={}; list.forEach(q=>{ if(q.g){ if(!seen[q.g]){ seen[q.g]=[]; units.push(seen[q.g]); } seen[q.g].push(q); } else units.push([q]); }); return units; }
+/* Primero lo menos respondido, al azar entre iguales: así los simulacros rotan todo el banco. */
 function pickUnits(pool, n){
-  const units = shuffle(asUnits(shuffle(pool.filter(q=>!q.g))).concat(asUnits(pool.filter(q=>q.g))));
+  const seen = q => (st.q[q.id]||{}).a||0;
+  const units = asUnits(pool).map(u=>({u, k: u.reduce((s,q)=>s+seen(q),0)/u.length + Math.random()*.9})).sort((a,b)=>a.k-b.k).map(x=>x.u);
   const out=[]; for (const u of units){ if (out.length+u.length<=n) out.push(...u); if (out.length>=n) break; }
   return out;
 }
+const SIT_SHARE = .7; /* parte situacional de cada simulacro; el resto son conceptuales y normativas */
 function pickFunctional(N){
-  const all = EXQ, nG = Math.round(N*G_SHARE);
+  const nG = Math.round(N*G_SHARE);
   const take = (nuc,k) => {
-    let sel = pickUnits(all.filter(q=>q.nuc===nuc && isSit(q)), k);
-    if (sel.length<k){ const used=new Set(sel.map(q=>q.id)); sel = sel.concat(spread(all.filter(q=>q.nuc===nuc && !used.has(q.id) && !q.g), k-sel.length)); }
+    const pool = EXQ.filter(q=>q.nuc===nuc), sit = q => isSit(q) || !!q.g;
+    const sel = pickUnits(pool.filter(sit), Math.round(k*SIT_SHARE));
+    sel.push(...pickUnits(pool.filter(q=>!sit(q)), k-sel.length));
+    if (sel.length<k){ const used=new Set(sel.map(q=>q.id)); sel.push(...pickUnits(pool.filter(q=>!used.has(q.id) && !q.g), k-sel.length)); }
     return sel;
   };
   const G = take("G", nG), E = take("E", N-G.length);
@@ -562,9 +617,11 @@ function pickQuestions(type, opt={}){
   if (type==="modulo") return opt.mod===13 ? pickSJT(20) : spread(qsOfMod(opt.mod), 20);
   if (type==="comp") return pickSJT(20);
   if (type==="comp40") return pickSJT(40);
-  if (type==="repaso"){ let ids = dueKeys("q:").map(k=>k.slice(2)).filter(id=>QBY[id]);
-    if (!ids.length) ids = Object.entries(st.q).filter(([,r])=>r.a>r.c).sort((a,b)=>(b[1].a-b[1].c)-(a[1].a-a[1].c)).map(([id])=>id);
-    return shuffle(ids.map(id=>QBY[id]).filter(Boolean)).slice(0,15); }
+  if (type==="repaso"){
+    if (opt.ids) return shuffle(opt.ids.map(id=>QBY[id]).filter(Boolean));
+    let ids = dueKeys("q:").map(k=>k.slice(2)).filter(id=>QBY[id]).sort((a,b)=>st.srs["q:"+a].d.localeCompare(st.srs["q:"+b].d));
+    if (!ids.length) ids = Object.entries(st.q).filter(([id,r])=>QBY[id] && r.a>r.c).sort((a,b)=>(b[1].a-b[1].c)-(a[1].a-a[1].c)).map(([id])=>id);
+    return shuffle(ids.slice(0,15).map(id=>QBY[id])); }
   if (type==="custom"){ const p = all.filter(q=>(opt.nuc==="all"||q.nuc===opt.nuc) && (opt.lv==="all"||q.lv===+opt.lv) && (opt.t==="all"||(opt.t==="sit"?isSit(q):q.t===opt.t))); return spread(p, Math.min(+opt.n||15, p.length)); }
   if (type==="diario"){
     const due = dueKeys("q:").map(k=>QBY[k.slice(2)]).filter(q=>q && !isInfo(q)).slice(0,5);
@@ -589,7 +646,7 @@ function startExam(type, opt={}){
 /* Exámenes en pausa: el que está en curso pasa a st.saved si ya tiene avance. */
 const hasProgress = A => A && (A.i>0 || A.ans.some(x=>x!=null));
 function parkActive(){
-  const A = st.active; st.active = null; if (!hasProgress(A)) return false;
+  exClock(false); const A = st.active; st.active = null; if (!hasProgress(A)) return false;
   st.saved = st.saved || []; A.paused = Date.now(); st.saved.unshift(A); if (st.saved.length>8) st.saved = st.saved.slice(0,8);
   return true;
 }
@@ -599,6 +656,13 @@ function resumeSaved(k){
 }
 function bindStart(){ $$("[data-start]").forEach(b=>b.addEventListener("click",()=>startExam(b.dataset.start,{mod:+b.dataset.mod, les:b.dataset.les, timed:b.dataset.timed==="1"}))); }
 let timerInt=null;
+/* Tiempo real en el examen: solo corre con la vista abierta y visible */
+let exRef=null, exT=0;
+const onExam = () => location.hash==="#examen" && document.visibilityState==="visible";
+function exClock(run){
+  const now = Date.now(); if (exRef) exRef.spent = (exRef.spent||0) + now - exT;
+  exRef = run ? st.active : null; exT = now;
+}
 function vExamen(){
   const A = st.active; if (!A) return `<div class="empty">No hay un examen en curso. <a href="#examenes">Elegir un examen</a></div>`;
   const q = ITEM(A.ids[A.i]); if (!q){ st.active=null; touch(); return `<div class="empty">El examen en curso usaba preguntas que ya no existen. <a href="#examenes">Elegir otro examen</a></div>`; }
@@ -675,19 +739,21 @@ function recordSJT(id, sel){
   st.sj = st.sj || {}; const r = st.sj[id] = st.sj[id] || {a:0,pts:0}; r.a++; r.pts += pts; r.last = Date.now();
 }
 function finishExam(){
-  const A = st.active; if (!A) return; clearInterval(timerInt);
+  const A = st.active; if (!A) return; clearInterval(timerInt); exClock(false);
   const items = A.ids.map((id,k)=>{ const q=ITEM(id); const sel=A.ans[k]; return {id, q, sel, done:!!A.done[k], ok: q && !q.sjt && sel===0, pts: q && q.sjt ? (sel==null?0:q.p[sel]) : null}; }).filter(it=>it.q);
   items.forEach(it=>{ if (A.fb==="inm" && it.done) return; if (it.q.sjt) recordSJT(it.id, it.sel); else recordAnswer(it.id, it.ok); });
   const F = items.filter(i=>!i.q.sjt), S = items.filter(i=>i.q.sjt);
   const ok = F.filter(x=>x.ok).length, n=F.length;
   const G=[0,0],E=[0,0]; F.forEach(it=>{ const t=it.q.nuc==="G"?G:E; t[1]++; if(it.ok) t[0]++; });
   const cp = S.length ? [S.reduce((s,i)=>s+i.pts,0), 3*S.length] : null;
-  const rec = { id: "e"+Date.now(), ts: Date.now(), type: A.type, title: A.title, n, ok, pct: n? pct(ok,n) : null, G, E, cp, dur: Math.round((Date.now()-A.start)/1000), items: items.map(x=>[x.id, x.sel==null?-1:x.sel]), ord: A.ord };
+  const rec = { id: "e"+Date.now(), ts: Date.now(), type: A.type, title: A.title, n, ok, pct: n? pct(ok,n) : null, G, E, cp, dur: Math.round((A.spent ?? Date.now()-A.start)/1000), items: items.map(x=>[x.id, x.sel==null?-1:x.sel]), ord: A.ord };
   st.exams.push(rec);
   if (A.type==="leccion"){ const L=st.lessons[A.opt.les]=st.lessons[A.opt.les]||{}; const v = rec.pct!=null ? rec.pct : pct(cp[0],cp[1]); L.best=Math.max(L.best??0, v); L.evals=(L.evals||0)+1; }
   st.days[todayKey()] = true; st.active = null; touch();
   location.hash = "#resultado-"+rec.id;
 }
+/* Fallos de una evaluación: primero los respondidos mal y luego los que quedaron en blanco; máximo 30 */
+const examFails = e => ((e&&e.items)||[]).filter(([id,sel])=>QBY[id] && sel!==0).sort((a,b)=>(a[1]<0)-(b[1]<0)).slice(0,30).map(([id])=>id);
 function vResultado(id){
   const e = st.exams.find(x=>x.id===id); if (!e) return `<div class="empty">Resultado no encontrado. <a href="#examenes">Volver</a></div>`;
   const hasF = e.pct!=null, cpp = e.cp ? pct(e.cp[0], e.cp[1]) : null;
@@ -700,7 +766,7 @@ function vResultado(id){
   const est = hasF && e.cp ? `<div class="card small"><b>Lectura tipo prueba real.</b> Conocimientos ${fmtPct(e.pct)} (${e.pct>=65?"superaría":"no superaría"} la eliminatoria si el puntaje estandarizado se pareciera al porcentaje de aciertos) y comportamental ${fmtPct(cpp)} de los puntos posibles. Con ${st.diag.A ?? 60} en antecedentes, el total ponderado aproximado sería ${(e.pct*.7+cpp*.2+(st.diag.A ?? 60)*.1).toFixed(1).replace(".",",")} (lista de elegibles: 70 o más).</div>` : "";
   return `<div class="stack"><a href="#examenes" class="small">← Exámenes y simulacros</a>
   <div class="head"><div><div class="eyebrow">${new Date(e.ts).toLocaleString("es-CO")} · ${Math.round(e.dur/60)} min</div><h1>${esc(e.title)}</h1></div>
-  <div class="row">${hasF?`<button class="btn" id="reRepaso">Repasar fallos</button>`:""}<a class="btn pri" href="#examenes">Otro examen</a></div></div>
+  <div class="row">${examFails(e).length?`<button class="btn" id="reRepaso">Repasar fallos (${examFails(e).length})</button>`:""}<a class="btn pri" href="#examenes">Otro examen</a></div></div>
   <div class="grid g3">
     ${hasF?`<div class="card kpi"><div class="v" style="color:${pass?"var(--ok)":"var(--bad)"}">${fmtPct(e.pct)}</div><div class="l">${e.ok} de ${e.n} correctas (funcional)</div><div class="s">${pass?"Por encima del mínimo de 65":"Por debajo del mínimo de 65"}</div></div>`:""}
     ${e.cp?`<div class="card kpi"><div class="v">${fmtPct(cpp)}</div><div class="l">${e.cp[0]} de ${e.cp[1]} puntos (comportamental)</div><div class="s">Ítems de 3, 2 y 1 punto</div></div>`:""}
@@ -712,7 +778,7 @@ function vResultado(id){
   ${Object.keys(byL).length?`<div class="card"><h3>Resultado por lección</h3><div class="scroll"><table class="t"><thead><tr><th>Lección</th><th>Aciertos</th><th></th></tr></thead><tbody>${Object.entries(byL).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([l,[c,t]])=>`<tr><td><a href="#leccion-${l}">${LBY[l].num} ${esc(LBY[l].titulo)}</a></td><td class="mono">${c}/${t}</td><td style="width:30%">${bar(c/t*100, c/t>=.65?"ok":"bad")}</td></tr>`).join("")}</tbody></table></div></div>`:""}
   <div class="stack" style="gap:8px"><h3>Revisión pregunta por pregunta</h3>${review}</div></div>`;
 }
-AFTER.resultado = () => { $("#reRepaso") && $("#reRepaso").addEventListener("click",()=>startExam("repaso")); };
+AFTER.resultado = id => { $("#reRepaso") && $("#reRepaso").addEventListener("click",()=>startExam("repaso",{ids:examFails(st.exams.find(x=>x.id===id))})); };
 
 /* ---------- Vista: Exámenes ---------- */
 function vExamenes(){
@@ -723,7 +789,7 @@ function vExamenes(){
   const nSit = EXQ.filter(isSit).length, nSitG = EXQ.filter(q=>isSit(q)&&q.nuc==="G").length, nS=(P.sjt||[]).length;
   const res = e => e.pct!=null ? `<span class="pill ${e.pct>=65?"ok":"bad"}">${fmtPct(e.pct)}</span> <span class="small muted">${e.ok}/${e.n}</span>${e.cp?` <span class="pill">${fmtPct(pct(e.cp[0],e.cp[1]))} comp.</span>`:""}` : (e.cp?`<span class="pill">${fmtPct(pct(e.cp[0],e.cp[1]))} de puntos</span>`:"—");
   return `<div class="stack"><div class="head"><div><div class="eyebrow">Banco: ${EXQ.length} preguntas funcionales (${nSit} situacionales, ${nSitG} del núcleo general) · ${nS} ítems comportamentales</div><h1>Exámenes y simulacros</h1>
-  <p class="lead">Funcionales: cuatro opciones y una correcta. Comportamentales: tres opciones de 3, 2 y 1 punto. Los simulacros toman primero preguntas situacionales, como las del operador. Ninguna pregunta es oficial.</p></div></div>
+  <p class="lead">Funcionales: cuatro opciones y una correcta. Comportamentales: tres opciones de 3, 2 y 1 punto. En los simulacros, cerca del 70 % son situacionales, como las del operador, y salen primero las que menos has respondido. Ninguna pregunta es oficial.</p></div></div>
   ${A||(st.saved||[]).length?`<div class="card stack" style="gap:8px"><h3 style="margin:0">Exámenes sin terminar</h3>
     ${A?pend(A, `<a class="btn sm pri" href="#examen">Retomar</a><button class="btn sm ghost" id="discard">Descartar</button>`):""}
     ${(st.saved||[]).map((S,k)=>pend(S, `<button class="btn sm pri" data-resume="${k}">Retomar</button><button class="btn sm ghost" data-drop="${k}">Descartar</button>`)).join("")}</div>`:""}
@@ -1078,27 +1144,36 @@ function vTutor(){
   <div class="card flat small" id="tFallback" hidden></div></div>`;
 }
 function drawChat(){ const c=$("#chat"); if(!c) return; c.innerHTML = chat.map(m=>`<div class="msg ${m.role==="user"?"u":"a"}">${m.role==="user"?`<p>${esc(m.content)}</p>`:mdLite(m.content||"Pensando…")}</div>`).join("") || `<div class="empty">Escribe tu duda o usa uno de los botones.</div>`; c.scrollTop=c.scrollHeight; }
+const tutorStatus = t => { const s=$("#tStatus"); if (s) s.textContent=t; };
+function tutorButtons(){ const s=$("#tSend"), x=$("#tStop"); if (s) s.disabled=tutorBusy; if (x) x.hidden=!tutorBusy; }
 async function tutorSend(text){
   if (tutorBusy || !text.trim()) return;
-  const cl = window.claude; const sample = cl && cl.use ? await cl.use("sample") : null;
-  if (!sample){ showTutorFallback(); return; }
-  chat.push({role:"user",content:text.trim()}); chat.push({role:"assistant",content:""}); drawChat();
-  tutorBusy = true; $("#tSend").disabled=true; $("#tStop").hidden=false; $("#tStatus").textContent="El tutor está respondiendo…";
-  const hist = chat.slice(0,-1).slice(-12);
-  const msgs = hist.map((m,i)=>({role:m.role, content: i===0 && m.role==="user" ? tutorPreamble()+"\n\nMensaje del estudiante: "+m.content : m.content}));
-  if (msgs[0].role!=="user") msgs.unshift({role:"user",content:tutorPreamble()+"\n\n(Continuación de la conversación.)"});
-  tutorAbort = new AbortController();
+  tutorBusy = true; tutorButtons();
+  const ctl = tutorAbort = new AbortController();
+  /* Si se empieza otra conversación, esta respuesta queda huérfana y no toca el chat nuevo */
+  const mine = () => tutorAbort===ctl;
+  const reply = {role:"assistant",content:""};
   try {
-    const r = await sample(msgs, { cache:false, signal: tutorAbort.signal, onText: ({text}) => { chat[chat.length-1].content = text; drawChat(); } });
-    chat[chat.length-1].content = r.text || chat[chat.length-1].content; $("#tStatus").textContent = r.truncated?"La respuesta se cortó por longitud; pide que continúe.":"";
+    const cl = window.claude; const sample = cl && cl.use ? await cl.use("sample") : null;
+    if (!mine()) return;
+    if (!sample){ showTutorFallback(); return; }
+    chat.push({role:"user",content:text.trim()}, reply); drawChat(); tutorStatus("El tutor está respondiendo…");
+    const hist = chat.slice(0,-1).slice(-12);
+    const msgs = hist.map((m,i)=>({role:m.role, content: i===0 && m.role==="user" ? tutorPreamble()+"\n\nMensaje del estudiante: "+m.content : m.content}));
+    if (msgs[0].role!=="user") msgs.unshift({role:"user",content:tutorPreamble()+"\n\n(Continuación de la conversación.)"});
+    const r = await sample(msgs, { cache:false, signal: ctl.signal, onText: ({text}) => { if (!mine()) return; reply.content = text; drawChat(); } });
+    if (!mine()) return;
+    reply.content = r.text || reply.content; tutorStatus(r.truncated?"La respuesta se cortó por longitud; pide que continúe.":"");
   } catch(e){
+    if (!mine()) return;
     const code = e && e.code;
-    chat[chat.length-1].content = (e && e.text) || "";
-    if (!chat[chat.length-1].content) chat.pop();
-    $("#tStatus").textContent = code==="not_granted" ? "No se concedió permiso al tutor. Puedes habilitarlo desde el menú de permisos del artefacto." : code==="rate_limited" ? "Demasiadas solicitudes seguidas; espera un momento." : code==="cancelled"||(e&&e.name==="AbortError") ? "Respuesta detenida." : "El tutor no pudo responder ("+(code||"error")+").";
+    reply.content = (e && e.text) || "";
+    if (!reply.content) chat = chat.filter(m=>m!==reply);
+    tutorStatus(code==="not_granted" ? "No se concedió permiso al tutor. Puedes habilitarlo desde el menú de permisos del artefacto." : code==="rate_limited" ? "Demasiadas solicitudes seguidas; espera un momento." : code==="cancelled"||(e&&e.name==="AbortError") ? "Respuesta detenida." : "El tutor no pudo responder ("+(code||"error")+").");
     if (code==="not_granted") showTutorFallback();
+  } finally {
+    if (mine()){ tutorBusy=false; tutorAbort=null; tutorButtons(); drawChat(); }
   }
-  tutorBusy=false; tutorAbort=null; drawChat(); const s=$("#tSend"); if(s){ s.disabled=false; $("#tStop").hidden=true; }
 }
 function showTutorFallback(){
   const f=$("#tFallback"); if(!f) return; f.hidden=false;
@@ -1106,13 +1181,13 @@ function showTutorFallback(){
   f.innerHTML = `<b>El tutor con IA no está disponible en esta vista</b> (requiere abrir la plataforma en claude.ai con sesión iniciada y aceptar el permiso). Mientras tanto, practica con un caso: <p style="margin-top:8px">${tagHtml("EJEMPLO")}<b>${esc(c.t)}.</b> ${esc(c.s)}</p><details class="case" style="margin-top:8px"><summary>Escribe tu análisis y luego abre la respuesta modelo</summary><div class="body">${esc(c.r)}</div></details>`;
 }
 AFTER.tutor = () => {
-  drawChat();
+  drawChat(); tutorButtons(); if (tutorBusy) tutorStatus("El tutor está respondiendo…");
   $("#tCtx").addEventListener("change",e=>{ tutorCtx=e.target.value; });
   $$("[data-qp]").forEach(b=>b.addEventListener("click",()=>tutorSend(b.dataset.qp)));
   $("#tForm").addEventListener("submit",e=>{ e.preventDefault(); const v=$("#tIn").value; $("#tIn").value=""; tutorSend(v); });
   $("#tIn").addEventListener("keydown",e=>{ if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); $("#tForm").requestSubmit(); } });
   $("#tStop").addEventListener("click",()=>tutorAbort&&tutorAbort.abort());
-  $("#tClear").addEventListener("click",()=>{ chat=[]; drawChat(); $("#tStatus").textContent=""; });
+  $("#tClear").addEventListener("click",()=>{ const c=tutorAbort; tutorAbort=null; tutorBusy=false; c && c.abort(); chat=[]; drawChat(); tutorButtons(); tutorStatus(""); });
 };
 
 /* ---------- Vista: Modo carro ---------- */
@@ -1274,12 +1349,12 @@ AFTER.datos = () => {
   });
   $("#impF").addEventListener("change", e=>{ const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
     rd.onload=()=>{ try { const o=JSON.parse(rd.result); if(!o||o.v!==1||!o.q||!o.exams) throw 0;
-      modal("Importar progreso",`<p>El archivo tiene ${o.exams.length} evaluaciones y ${Object.keys(o.q).length} preguntas respondidas. Reemplazará el progreso actual.</p>`,[{label:"Cancelar"},{label:"Importar",pri:true,fn:()=>{ st=hydrate(o); migrateAnki(); st.updatedAt=Date.now(); touch(); toast("Progreso importado"); render(); }}]);
+      modal("Importar progreso",`<p>El archivo tiene ${o.exams.length} evaluaciones y ${Object.keys(o.q).length} preguntas respondidas. Reemplazará el progreso actual.</p>`,[{label:"Cancelar"},{label:"Importar",pri:true,fn:()=>{ st=hydrate(o); st.gen=Date.now(); migrateAnki(); touch(); toast("Progreso importado"); render(); }}]);
     } catch(err){ toast("El archivo no es un respaldo válido de la plataforma"); } }; rd.readAsText(f); });
   $("#udeaMin").addEventListener("change",e=>{ st.settings.udeaMin=Math.max(30,Math.min(360,+e.target.value||DEF_MIN.udeaMin)); touch(); });
   $("#simMin").addEventListener("change",e=>{ st.settings.simMin=Math.max(30,Math.min(300,+e.target.value||DEF_MIN.simMin)); touch(); });
   $("#finalMin").addEventListener("change",e=>{ st.settings.finalMin=Math.max(30,Math.min(360,+e.target.value||DEF_MIN.finalMin)); touch(); });
-  $("#reset").addEventListener("click",()=>modal("Borrar progreso","<p>Se borrarán evaluaciones, repaso, tiempo de estudio y calendario. No se puede deshacer.</p>",[{label:"Cancelar"},{label:"Borrar todo",pri:true,fn:()=>{ st=blank(); st.updatedAt=Date.now(); touch(); toast("Progreso borrado"); location.hash="#inicio"; render(); }}]));
+  $("#reset").addEventListener("click",()=>modal("Borrar progreso","<p>Se borrarán evaluaciones, repaso, tiempo de estudio y calendario. No se puede deshacer.</p>",[{label:"Cancelar"},{label:"Borrar todo",pri:true,fn:()=>{ st=blank(); st.gen=Date.now(); touch(); toast("Progreso borrado"); location.hash="#inicio"; render(); }}]));
 };
 
 /* ---------- Arranque ---------- */
