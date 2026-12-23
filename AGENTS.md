@@ -52,6 +52,10 @@ EstudioPGN/
 │       ├── q_*.js             ← bancos de preguntas (q_u_* = estilo situacional UdeA, con bloques de caso)
 │       ├── audio.js           ← podcasts de 5 min y preguntas orales del modo carro (PGN.audio)
 │       └── organigrama.js     ← 42 dependencias de la PGN (PGN.organigrama)
+├── tutor_voz/                 ← proyecto de claude.ai para estudiar por voz manejando (ver tutor_voz/README.md)
+│   ├── instrucciones_proyecto.md ← instrucciones para pegar en el proyecto (estructura del tutor DIAN: rol, voz, preguntas, retroalimentación, ejes, comandos)
+│   ├── exportar.js            ← `node tutor_voz/exportar.js`: regenera conocimiento_pgn.md desde academia/data y mi_diagnostico.md desde el perfil del script 28
+│   └── conocimiento_pgn.md    ← lecciones y banco oral exportados (mi_diagnostico.md no se versiona: datos personales)
 ├── Recursos estudio/          ← PDFs fuente (PGN: DL 262, PETI, PEI, PGD, manuales, protocolos, diccionario…) — no versionados
 ├── *.pdf, *.docx (raíz)       ← convocatoria, resoluciones, guía del aspirante, cuadernillo CGR — no versionados
 ├── .claude/launch.json        ← servidor local para la vista previa
@@ -95,6 +99,8 @@ Todos los archivos de datos hacen `window.PGN = window.PGN || {}` y agregan a ar
 - `sj`: juicio situacional.
 - `cal`: calendario.
 - `settings`: ajustes.
+- `perfil`: perfil personal importado en «Mi diagnóstico» (esquema `perfil_estudio 1.0`, lo genera `scripts/28_perfil_estudio.ps1` del Observatorio del Mérito). **Solo en el progreso privado:** nunca en `data/*.js`, porque el artifact es público.
+- `diag`: `{meta, A}`, la meta en conocimientos y los antecedentes que el usuario ajusta en «Mi diagnóstico».
 
 Si agregas campos, añádelos en `blank()`; `migrateAnki()` muestra cómo migrar sin romper el progreso existente.
 

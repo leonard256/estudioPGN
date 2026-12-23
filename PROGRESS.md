@@ -13,6 +13,48 @@ Lee este archivo al empezar. Al terminar, agrega una entrada **al principio** co
 
 ---
 
+## 2026-12-20 — Claude Code (tutor por voz para un proyecto de claude.ai)
+**Hecho:**
+- Carpeta nueva `tutor_voz/`, con la misma estructura que el tutor por voz de la DIAN que el usuario usaba manejando (prompt que él aportó): rol, reglas de seguridad y de voz, formato de preguntas (caso A/B/C, directa, verdadero o falso), retroalimentación de 40 s con fuente y regla para recordar, 12 ejes con sus conceptos clave, comandos de voz y cierre.
+- Personalizado con el diagnóstico (los datos personales van solo en `mi_diagnostico.md`): «Mezcla» con cuatro de cada diez preguntas de seguridad, dos de contratación y proyectos, tres del núcleo general y una de infraestructura o competencias; en seguridad sin lo básico, en derecho y gestión desde cero.
+- `exportar.js` genera `conocimiento_pgn.md` (36 lecciones y 66 preguntas orales, 310 KB) y `mi_diagnostico.md` (no versionado, en `.gitignore`).
+- Los datos dudosos de «Por verificar» van como regla en las instrucciones: el tutor no los pregunta como seguros.
+
+**Archivos cambiados:** `tutor_voz/` (nuevo), `.gitignore`, `AGENTS.md`, `PROGRESS.md`.
+
+**Pendiente o sin verificar:** no se probó el proyecto en claude.ai (eso lo monta el usuario). Ejes 7, 8 y 11 usan conocimiento general donde no hay lecciones. No está la Res. 133 de 2026 entre los archivos con ese nombre.
+
+**Sigue:** volver a correr `node tutor_voz/exportar.js` cada vez que se agreguen lecciones o preguntas orales, y subir de nuevo `conocimiento_pgn.md` al proyecto.
+
+**¿Requiere republicar el artifact?** No.
+
+---
+
+## 2026-12-20 — Claude Code (vista «Mi diagnóstico»)
+**Hecho:**
+- Vista nueva **Mi diagnóstico** (`#diagnostico`, segunda en el menú). Importa el perfil que genera el Observatorio del Mérito (`scripts/28_perfil_estudio.ps1` → `reportes/perfil_estudio_PGN-ASESOR.json`, esquema `perfil_estudio 1.0`) y muestra:
+  - meta en conocimientos (editable; por defecto la del perfil, 80), estimación actual (promedio de las últimas 3 evaluaciones de 20+ preguntas), brecha, admitidos por vacante y días para la prueba;
+  - lo que dicen los concursos anteriores (cuello de botella, veces cerca del corte, notas con que ganó, tendencia, competencia, operador, inasistencias);
+  - reparto sugerido del tiempo por módulo según la brecha entre el dominio y la meta (M13 al 5 % si la comportamental es su fuerte). **No cambia los pesos de `meta.js`**;
+  - simulador de puntaje final con la comportamental del historial y los antecedentes guardados;
+  - gráfica e historial de concursos;
+  - alerta si la estimación baja de la nota más baja con que ganó un 1.er puesto (sale del perfil privado).
+- Estado nuevo en `blank()`: `perfil` (null) y `diag: {meta, A}`. **El perfil solo vive en el progreso privado** (localStorage y la base de datos por usuario); nunca va en `data/*.js`, porque el artifact es público.
+- Tablero: aviso con la meta y la estimación cuando hay perfil. Resultado de examen: usa los antecedentes de `diag.A` (antes, 60 fijo). `chartLine` acepta la línea y la etiqueta de la meta.
+- Verificado en el navegador (escritorio y 375 px, sin desbordamiento ni errores de consola): importar, persistir tras recargar, cambiar la meta, estimación con exámenes de prueba (luego borrados).
+
+**Archivos cambiados:** `academia/app.js`, `AGENTS.md`, `PROGRESS.md`.
+
+**Pendiente o sin verificar:** no se probó dentro de claude.ai (guardado remoto del perfil).
+
+**Publicado:** artifact republicado (solo `app.js`), versión `1797779468-8880`.
+
+**Sigue:** cuando la Universidad de Antioquia publique los ejes, cruzarlos con el reparto del tiempo.
+
+**¿Requiere republicar el artifact?** No (ya se republicó).
+
+---
+
 ## 2026-12-14 — Claude Code (lección 9.11, resto del Código General Disciplinario)
 **Hecho:**
 - Se mapeó todo el Código (Ley 1952 de 2019, modificada por la Ley 2094 de 2021) frente a lo ya cubierto en las lecciones 9.9 y 9.10.

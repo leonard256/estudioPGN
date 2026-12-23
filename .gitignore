@@ -8,3 +8,6 @@ Recursos estudio/
 # Configuración local y cachés
 .claude/settings.local.json
 .impeccable/hook.cache.json
+
+# Diagnóstico personal del tutor por voz (lo genera tutor_voz/exportar.js)
+tutor_voz/mi_diagnostico.md
