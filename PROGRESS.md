@@ -13,6 +13,70 @@ Lee este archivo al empezar. Al terminar, agrega una entrada **al principio** co
 
 ---
 
+## 2026-12-23 — Claude Code (banco equilibrado por longitud)
+**Hecho:** se reescribieron 1101 opciones (394 preguntas y 40 ítems de juicio situacional) para que la correcta no se reconozca por su tamaño.
+- Solo cambió el texto de `o`. Enunciados, justificaciones, fuentes, ids, orden y respuesta correcta (`o[0]`) son los mismos, así que el historial se conserva.
+- Medido en renglones de celular: elegir siempre la opción más larga acierta el 27 % (antes 70 %; al azar, 25 %). En juicio situacional, 35 % (antes 99 %; al azar, 33 %).
+
+**Verificado:** comparación con los datos originales (0 diferencias fuera de `o`), `node --check`, validación de datos y un simulacro de 130 preguntas a 375 px sin errores ni desbordamiento.
+
+**Archivos cambiados:** `academia/data/` → `q_m9.js`, `q_u_m9.js`, `q_m9c.js`, `q_m1a.js`, `q_m1b.js`, `q_m1d.js`, `q_u_m1.js`, `q_m6.js`, `q_m11_12.js`, `m13.js`; `AGENTS.md`, `PROGRESS.md`.
+
+**Pendiente o sin verificar:**
+- Las palabras absolutas («solo», «siempre», «nunca») siguen delatando algo: están en el 13 % de las opciones falsas y en el 1 % de las correctas.
+
+**Sigue:** Módulos 8 y 10.
+
+**Publicado:** artifact republicado (los 10 archivos de datos), versión `1798067343-ddfb`.
+
+**¿Requiere republicar el artifact?** No (ya se republicó).
+
+## 2026-12-23 — Claude Code (corrección de los siete fallos del código)
+**Hecho** (fallos 1 y 3 a 8 de la entrada siguiente):
+- **Sincronización:** `syncRemote` lee la cuenta antes de escribir, combina con `mergeState` y no escribe si no hay cambios. Al volver a la pestaña trae lo del otro equipo. Reintenta a los 30 s si falla. Borrar o importar marca `gen`, para que otro equipo no reviva lo borrado.
+- **Simulacros:** 70 % situacionales (`SIT_SHARE`) y primero las menos respondidas. En la simulación, 10 simulacros de 90 recorren las 381 preguntas; los bloques de caso siguen juntos.
+- **Repasar fallos:** abre los del examen que se está viendo (máximo 30). El repaso general toma primero los más vencidos.
+- **Repaso espaciado:** acertar antes de la fecha ya no alarga el intervalo.
+- **Tutor:** ya no se bloquea al salir de la vista ni con «Nueva conversación».
+- **Duración:** cuenta solo el tiempo con el examen abierto y visible (`active.spent`). El cronómetro de los exámenes con tiempo sigue igual.
+- **Lección 9.6:** su evaluación no cuenta en el nivel, el promedio, la gráfica ni la estimación.
+
+**Verificado** en una copia aislada con cuenta simulada, más 63 rutas a 375 y 1200 px sin errores ni desbordamiento.
+
+**Archivos cambiados:** `academia/app.js`, `AGENTS.md`, `PROGRESS.md`.
+
+**Pendiente o sin verificar:**
+- La sincronización no se probó dentro de claude.ai con la cuenta real.
+- El tiempo de estudio del mismo día en dos equipos toma el mayor, no la suma.
+- Sigue el sesgo del banco (fallo 2): la opción correcta es la más larga en el 76 % de las preguntas.
+
+**Sigue:** equilibrar la longitud de las opciones sin cambiar ids ni orden.
+
+**Publicado:** artifact republicado (solo `app.js`), versión `1798066703-8a45`. Hay que cerrar las pestañas abiertas antes de esa versión: siguen con el código anterior.
+
+**¿Requiere republicar el artifact?** No (ya se republicó).
+
+---
+
+## 2026-12-23 — Claude Code (revisión del código y del banco, sin cambios en la app)
+**Hecho:** revisión completa de `app.js`, validación de datos y prueba de las 62 rutas a 375 y 1200 px (sin desbordamiento ni errores de consola al navegar). La lógica se probó en una copia aislada con cuenta simulada. Nada de lo siguiente está corregido:
+1. **Sincronización: puede borrar progreso** (reproducido). `boot()` pinta antes de leer la cuenta; si se abre directo en una lección nueva, `touch()` marca el estado viejo como el más reciente y sobrescribe el remoto. También al ocultar una pestaña vieja: `visibilitychange` guarda aunque no haya cambios.
+2. **Banco: la opción correcta es la más larga en 301 de 394 preguntas (76 %)**, y mide en promedio el doble que las otras. En juicio situacional pasa en 40 de 40.
+3. **Simulacros:** `pickFunctional` solo recurre a no situacionales si faltan situacionales; por eso usa 187 de las 381 preguntas y repite cerca de 44 de 90 entre dos simulacros.
+4. **«Repasar fallos»** desde un resultado abre los fallos vencidos de antes, no los de ese examen; además baraja antes de cortar a 15.
+5. **Tutor:** si se sale de la vista o se pulsa «Nueva conversación» mientras responde, queda bloqueado hasta recargar (`tutorBusy`).
+6. **Repaso:** acertar una pregunta el mismo día en que se falló alarga el intervalo a 3 días.
+7. **Duración:** un examen retomado días después suma el tiempo en pausa.
+8. **Lección 9.6 (informativa):** su evaluación sí cuenta en el nivel y en el promedio de exámenes.
+
+**Archivos cambiados:** `PROGRESS.md`.
+
+**Sigue:** decidir con el usuario qué se corrige y qué mejoras de aprendizaje se hacen.
+
+**¿Requiere republicar el artifact?** No.
+
+---
+
 ## 2026-12-20 — Claude Code (tutor por voz para un proyecto de claude.ai)
 **Hecho:**
 - Carpeta nueva `tutor_voz/`, con la misma estructura que el tutor por voz de la DIAN que el usuario usaba manejando (prompt que él aportó): rol, reglas de seguridad y de voz, formato de preguntas (caso A/B/C, directa, verdadero o falso), retroalimentación de 40 s con fuente y regla para recordar, 12 ejes con sus conceptos clave, comandos de voz y cierre.

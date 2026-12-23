@@ -23,7 +23,7 @@ Contexto compartido para cualquier agente que trabaje en este proyecto (Claude C
 - Fuentes de Google Fonts (Source Serif 4, IBM Plex Sans, IBM Plex Mono).
 - **Persistencia:**
   - `localStorage`, clave `pgnAcademy.v1` (siempre).
-  - Dentro de claude.ai, además, un documento privado por usuario en la base de datos del artifact (`data/users/<id>/estado`, campo `json`). Lo maneja `initRemote` / `saveRemote` en `app.js` mediante `window.claude.use("db")` y `use("user")`.
+  - Dentro de claude.ai, además, un documento privado por usuario en la base de datos del artifact (`data/users/<id>/estado`, campo `json`). Lo maneja `initRemote` / `syncRemote` en `app.js` (lee siempre antes de escribir y combina con `mergeState` si otro equipo guardó algo) mediante `window.claude.use("db")` y `use("user")`.
   - El usuario puede exportar e importar su progreso en JSON (vista «Datos y respaldo»).
 - **Capacidades del entorno claude.ai usadas** (solo existen dentro del artifact publicado; fuera de él, la app degrada con elegancia):
   - `db` y `user`: guardado remoto.
@@ -77,6 +77,7 @@ Todos los archivos de datos hacen `window.PGN = window.PGN || {}` y agregan a ar
 
 **Pregunta** (`PGN.preguntas`): `{ l:"m6l1", lv:1-4, t:"c"|"n"|"k"|"s", q, o:[4 opciones], w:[3 razones], j, s, u?, g? }`.
 - **`o[0]` es siempre la respuesta correcta**; la app baraja las opciones.
+- **Longitud pareja:** las opciones deben medir parecido. La correcta no puede ser siempre la más larga; el detalle va en `j`. Aplica también a `PGN.sjt`.
 - `w` explica por qué fallan las otras tres, en orden.
 - `j` es la justificación, `s` la fuente.
 - `t`: `c` conceptual, `n` normativa, `k` caso de asesoría, `s` situación administrativa; `k` y `s` cuentan como situacionales.
@@ -101,8 +102,9 @@ Todos los archivos de datos hacen `window.PGN = window.PGN || {}` y agregan a ar
 - `settings`: ajustes.
 - `perfil`: perfil personal importado en «Mi diagnóstico» (esquema `perfil_estudio 1.0`, lo genera `scripts/28_perfil_estudio.ps1` del Observatorio del Mérito). **Solo en el progreso privado:** nunca en `data/*.js`, porque el artifact es público.
 - `diag`: `{meta, A}`, la meta en conocimientos y los antecedentes que el usuario ajusta en «Mi diagnóstico».
+- `gen`: marca de la última vez que se borró o importó el progreso; al sincronizar, la más nueva reemplaza todo en vez de combinarse.
 
-Si agregas campos, añádelos en `blank()`; `migrateAnki()` muestra cómo migrar sin romper el progreso existente.
+Si agregas campos, añádelos en `blank()` y decide en `mergeState()` cómo se combinan entre equipos; `migrateAnki()` muestra cómo migrar sin romper el progreso existente.
 
 **Estilo de código:**
 - JS compacto, en el estilo de `app.js`: funciones `vNombre()` que devuelven HTML como template string, y `AFTER.nombre` para enlazar eventos.
