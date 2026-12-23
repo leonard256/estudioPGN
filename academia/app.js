@@ -40,12 +40,14 @@ const qsOfMod = n => EXQ.filter(q=>q.mod===n);
 /* ---------- Estado y persistencia ---------- */
 const LSKEY = "pgnAcademy.v1";
 const blank = () => ({ v:1, created:Date.now(), updatedAt:0, lessons:{}, q:{}, exams:[], srs:{}, time:{}, days:{},
-  cal:{ testDate:"", checks:{}, notes:{}, custom:{} }, settings:{ pause:7, rate:1, simMin:150, finalMin:240, udeaMin:240, ankiNew:20, ankiOpened:false }, active:null, saved:[], sj:{}, anki:{}, alog:{}, org:{} });
+  cal:{ testDate:"", checks:{}, notes:{}, custom:{} }, settings:{ pause:7, rate:1, simMin:150, finalMin:240, udeaMin:240, ankiNew:20, ankiOpened:false }, active:null, saved:[], sj:{}, anki:{}, alog:{}, org:{},
+  perfil:null, diag:{ meta:null, A:null } });
 function hydrate(o){
   const b = blank();
   const s = Object.assign(b, o || {});
   s.settings = Object.assign(blank().settings, (o && o.settings) || {});
   s.cal = Object.assign(blank().cal, (o && o.cal) || {});
+  s.diag = Object.assign(blank().diag, (o && o.diag) || {});
   return s;
 }
 let st = blank();
@@ -200,15 +202,15 @@ function modal(title, html, actions){
   document.body.appendChild(bg); row.lastChild && row.lastChild.focus();
 }
 const bar = (v, cls="") => `<div class="bar ${cls}"><i style="width:${Math.max(0,Math.min(100,v||0))}%"></i></div>`;
-function chartLine(exs){
+function chartLine(exs, hi=80, hiLab="avanzado 80"){
   const W=640,H=220,L=36,R=12,T=14,B=28; const n=exs.length;
   if (!n) return `<div class="empty">Aún no hay evaluaciones. Presenta un quiz o una evaluación de dominio para ver tu evolución.</div>`;
   const x=i=> L + (n===1? (W-L-R)/2 : i*(W-L-R)/(n-1)); const y=v=> T + (100-v)*(H-T-B)/100;
-  let g=""; [0,25,50,65,80,100].forEach(v=>{ const c = v===65?"var(--bad)":v===80?"var(--ok)":"var(--line)"; g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" style="stroke:${c};stroke-dasharray:${v===65||v===80?"5 4":"0"}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" style="fill:var(--muted);font:11px var(--f-mono)">${v}</text>`; });
+  let g=""; [0,25,50,65,hi,100].forEach(v=>{ const c = v===65?"var(--bad)":v===hi?"var(--ok)":"var(--line)"; g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" style="stroke:${c};stroke-dasharray:${v===65||v===hi?"5 4":"0"}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" style="fill:var(--muted);font:11px var(--f-mono)">${v}</text>`; });
   const pts = exs.map((e,i)=>`${x(i)},${y(e.pct)}`).join(" ");
   const area = `${x(0)},${y(0)} ${pts} ${x(n-1)},${y(0)}`;
   const dots = exs.map((e,i)=>`<circle cx="${x(i)}" cy="${y(e.pct)}" r="${i===n-1?5:3}" style="fill:${e.pct>=65?"var(--ok)":"var(--bad)"};stroke:var(--card);stroke-width:1.5"><title>${esc(e.title)}: ${fmtPct(e.pct)}</title></circle>`).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de resultados">${g}<polygon points="${area}" style="fill:var(--gold-soft);opacity:.6"/><polyline points="${pts}" style="fill:none;stroke:var(--gold);stroke-width:2"/>${dots}<text x="${W-R}" y="${y(65)-5}" text-anchor="end" style="fill:var(--bad);font:11px var(--f-mono)">mínimo 65</text><text x="${W-R}" y="${y(80)-5}" text-anchor="end" style="fill:var(--ok);font:11px var(--f-mono)">avanzado 80</text></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de resultados">${g}<polygon points="${area}" style="fill:var(--gold-soft);opacity:.6"/><polyline points="${pts}" style="fill:none;stroke:var(--gold);stroke-width:2"/>${dots}<text x="${W-R}" y="${y(65)-5}" text-anchor="end" style="fill:var(--bad);font:11px var(--f-mono)">mínimo 65</text><text x="${W-R}" y="${y(hi)-5}" text-anchor="end" style="fill:var(--ok);font:11px var(--f-mono)">${esc(hiLab)}</text></svg>`;
 }
 
 /* ---------- Diagramas ---------- */
@@ -243,7 +245,7 @@ function functionsDiagram(){
 
 /* ---------- Navegación ---------- */
 const NAV = [
-  ["inicio","◆","Tablero"],["convocatoria","§","Convocatoria 51-2026"],["plan","≡","Plan de estudios"],
+  ["inicio","◆","Tablero"],["diagnostico","◎","Mi diagnóstico"],["convocatoria","§","Convocatoria 51-2026"],["plan","≡","Plan de estudios"],
   ["sep","","Practicar"],["examenes","✓","Exámenes y simulacros"],["repaso","↻","Repaso espaciado"],["tarjetas","▤","Tarjetas (Anki)"],["organigrama","⌂","Organigrama PGN"],["tutor","?","Tutor"],["carro","♪","Modo carro"],
   ["sep","","Organizar"],["calendario","▦","Calendario"],["recursos","◫","Recursos visuales"],["datos","⇅","Datos y respaldo"]
 ];
@@ -261,7 +263,7 @@ function render(){
   renderNav(); closeMenu();
   const h = location.hash.slice(1) || "inicio";
   const [r, ...rest] = h.split("-"); const arg = rest.join("-");
-  const V = { inicio:vInicio, convocatoria:vConvocatoria, plan:vPlan, modulo:()=>vModulo(+arg), leccion:()=>vLeccion(arg), examenes:vExamenes,
+  const V = { inicio:vInicio, diagnostico:vDiagnostico, convocatoria:vConvocatoria, plan:vPlan, modulo:()=>vModulo(+arg), leccion:()=>vLeccion(arg), examenes:vExamenes,
     examen:vExamen, resultado:()=>vResultado(arg), repaso:vRepaso, tarjetas:vTarjetas, organigrama:vOrganigrama, tutor:vTutor, carro:vCarro, calendario:vCalendario, recursos:vRecursos, datos:vDatos };
   if (r!=="carro") stopAudio();
   const view = $("#view");
@@ -287,6 +289,7 @@ function vInicio(){
   <div class="head"><div><div class="eyebrow">Asesor 1AS-19 · Oficina de Tecnología, Innovación y Transformación Digital</div><h1>Tu preparación</h1>
   <p class="lead">${days!=null?`Faltan <b>${days}</b> días para la prueba (${esc(st.cal.testDate)}).`:"La fecha de la prueba escrita aún no está anunciada; regístrala en el calendario cuando se publique."} Meta: superar con amplitud el mínimo de 65 y quedar arriba en la lista de elegibles.</p></div>
   <a class="btn pri" href="${na.h}">Siguiente: ${esc(na.t.length>48?na.t.slice(0,46)+"…":na.t)}</a></div>
+  ${st.perfil ? (()=>{ const de=diagEstimate(), m=diagMeta(); return `<div class="note">Tu meta en conocimientos es <b>${fmtN(m)}</b>${de?` y tu estimación actual es <b>${fmtPct(de.p)}</b> (${de.p>=m?"meta alcanzada":"faltan "+fmtN(Math.round((m-de.p)*10)/10)+" puntos"})`:""}. <a href="#diagnostico">Ver Mi diagnóstico</a></div>`; })() : ""}
   <div class="grid g3">
     ${k(fmtPct(gp),"Preparación global","Solo cuenta lo evaluado, ponderado por módulo")}
     ${k(`N${lv}`,`Nivel: ${LEVELS[lv-1]}`,lv<3?"Competente = ≥ 65 % sostenido":lv<4?"Avanzado = ≥ 80 % en evaluaciones de 20+":lv<5?"Experto = ≥ 90 % en 2 simulacros completos":"Mantén el ritmo")}
@@ -316,6 +319,106 @@ function vInicio(){
   <p class="small muted">Cómo se calcula: el dominio de una lección es tu porcentaje de aciertos en sus últimas respuestas (mínimo 5); la preparación global pondera cada módulo por su peso en el plan. El nivel usa únicamente resultados de evaluaciones, nunca la lectura.</p>
   </div>`;
 }
+
+/* ---------- Vista: Mi diagnóstico ----------
+   Perfil personal importado desde el Observatorio del Mérito (scripts/28_perfil_estudio.ps1). Se guarda solo en el
+   progreso privado (st.perfil): nunca va en data/*.js, porque el artifact es público. st.diag guarda la meta y los
+   antecedentes que el usuario ajusta. El reparto del tiempo es una sugerencia: no cambia los pesos del plan (meta.js). */
+const fmtN = v => v==null||isNaN(v) ? "—" : (Math.round(v*100)/100).toString().replace(".",",");
+function diagEstimate(){
+  const ex = st.exams.filter(e=>e.pct!=null && e.n>=20).slice(-3); if (!ex.length) return null;
+  const G=[0,0],E=[0,0]; ex.forEach(e=>{ G[0]+=e.G[0]; G[1]+=e.G[1]; E[0]+=e.E[0]; E[1]+=e.E[1]; });
+  return { n:ex.length, p: ex.reduce((s,e)=>s+e.pct,0)/ex.length, pG: G[1]? G[0]/G[1]*100 : null, pE: E[1]? E[0]/E[1]*100 : null };
+}
+const diagMeta = () => st.diag.meta ?? (st.perfil && st.perfil.meta && st.perfil.meta.conocimientos) ?? 80;
+const diagAnte = () => st.diag.A ?? 40;
+function diagComp(){ const m = st.perfil && st.perfil.resumen.comportamental.mediana; if (m!=null) return m; const sj=sjAcc(); return sj.a>=20 ? sj.p : 70; }
+function diagShares(){
+  const meta = diagMeta(), pf = st.perfil, sj = sjAcc();
+  const fuerte = !!(pf && pf.resumen.comportamental.mediana>=85) && !(sj.a>=20 && sj.p<70);
+  const s13 = fuerte ? 5 : 10;
+  const mods = P.modulos.filter(m=>m.estado==="listo" && m.n!==13).map(m=>{ const d=modMastery(m.n); return {m, d, need: m.weight*Math.max(.15,(meta-d)/100)}; });
+  const tot = mods.reduce((s,x)=>s+x.need,0) || 1;
+  mods.forEach(x=>{ x.share = (100-s13)*x.need/tot; });
+  return { s13, fuerte, mods: mods.sort((a,b)=>b.share-a.share) };
+}
+function diagInsights(pf){
+  const R=pf.resumen, O=pf.objetivo, C=O.competencia, ins=[];
+  const casos = a => a.map(c=>`${esc(c.entidad)} ${c.anio}: ${fmtN(c.funcional)} con mínimo ${fmtN(c.min)}`).join("; ");
+  if (R.conocimientos.n && R.comportamental.n) ins.push(`<b>Lo que decide es conocimientos.</b> Tu mediana es ${fmtN(R.conocimientos.mediana)} en conocimientos y ${fmtN(R.comportamental.mediana)} en la comportamental. En la PGN, 1 punto de conocimientos vale lo mismo que 3,5 de la comportamental o 7 de antecedentes.`);
+  if (R.cercaDelCorte.n) ins.push(`<b>${R.cercaDelCorte.n} veces quedaste a menos de ${fmtN(R.cercaDelCorte.umbral)} puntos del mínimo</b> (${casos(R.cercaDelCorte.casos)})${R.eliminadoEnConocimientos.n?`, y ${R.eliminadoEnConocimientos.n===1?"una vez quedaste eliminado":R.eliminadoEnConocimientos.n+" veces quedaste eliminado"} (${casos(R.eliminadoEnConocimientos.casos)})`:""}.`);
+  if (R.primerosPuestos.n) ins.push(`<b>Ganaste ${R.primerosPuestos.n} veces el 1.er puesto</b> con ${fmtN(R.primerosPuestos.conocimientos.min)} a ${fmtN(R.primerosPuestos.conocimientos.max)} en conocimientos (mediana ${fmtN(R.primerosPuestos.conocimientos.mediana)}), en concursos con una mediana de ${fmtN(R.primerosPuestos.admitidosPorVacante.mediana)} admitidos por vacante.`);
+  if (R.recientes.n) ins.push(`<b>Vas mejorando:</b> desde ${R.recientes.desde} tu promedio en conocimientos es ${fmtN(R.recientes.promedio)} (${R.recientes.n} pruebas), frente a ${fmtN(R.conocimientos.promedio)} en todo tu historial.`);
+  if (C) ins.push(`<b>Tu convocatoria:</b> ${C.admitidos} admitidos para ${C.vacantes} vacantes (${fmtN(C.admitidosPorVacante)} por vacante).${C.aprobaranEstimado!=null?` Si aprueba la prueba escrita la misma proporción que en tus concursos (${fmtN(C.tasaAprobacionUsada)} %), pasarían unas ${C.aprobaranEstimado} personas, para ${C.vacantes} vacantes.`:""}`);
+  if (R.conOperador && R.conOperador.n) ins.push(`<b>Con ${esc(O.operador)}</b> (${O.operadorCerteza==="confirmado"?"operador confirmado de la PGN":"operador probable de la PGN"}): ${R.conOperador.casos.map(c=>`${esc(c.entidad)} ${c.anio}, ${fmtN(c.funcional)} en conocimientos y puesto ${c.puesto??"—"}`).join("; ")}. Es tu referencia directa del estilo de preguntas.`);
+  if (R.noAsistio.n) ins.push(`<b>No asististe a la prueba en ${R.noAsistio.n} de tus ${R.noAsistio.inscripciones} inscripciones.</b> La PGN no reprograma la fecha por ningún motivo. ${st.cal.testDate?`Tu prueba está registrada para el ${esc(st.cal.testDate)}.`:`Registra la fecha en el <a href="#calendario">calendario</a> apenas la publiquen.`}`);
+  return ins;
+}
+function vDiagnostico(){
+  const pf = st.perfil, meta = diagMeta(), est = diagEstimate(), sh = diagShares(), sj = sjAcc();
+  const days = st.cal.testDate ? Math.ceil((new Date(st.cal.testDate+"T00:00:00")-new Date())/86400000) : null;
+  const k = (v,l,s) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div>${s?`<div class="s">${s}</div>`:""}</div>`;
+  const C = pf && pf.objetivo.competencia;
+  const gap = est ? meta - est.p : null;
+  const imp = `<div class="row"><label class="btn ${pf?"":"pri"}" for="pfF">${pf?"Actualizar el perfil (JSON)":"Importar el perfil (JSON)"}</label><input type="file" id="pfF" accept="application/json,.json" hidden>${pf?`<button class="btn ghost" id="pfDel">Quitar el perfil</button>`:""}</div>`;
+  const privacy = `El perfil queda solo en tu progreso privado (este navegador y tu cuenta de claude.ai). No se publica con la plataforma.`;
+  const kDef = Math.round(est ? est.p : meta), cDef = Math.round(diagComp());
+  const sim = `<div class="card stack" style="gap:10px"><h3 style="margin:0">Simulador de puntaje final</h3>
+    <p class="small muted" style="margin:0">Conocimientos × 70 % + comportamental × 20 % + antecedentes × 10 %. Valores iniciales: ${est?"tu estimación actual":"tu meta"}, ${pf?"la mediana de tu historial en la comportamental":"tu juicio situacional"} y tus antecedentes (los guardo cuando los cambias).</p>
+    <div class="row"><label class="f">Conocimientos<input id="dK" type="number" min="0" max="100" step="0.5" value="${kDef}"></label><label class="f">Comportamental<input id="dC" type="number" min="0" max="100" step="0.5" value="${cDef}"></label><label class="f">Antecedentes<input id="dA" type="number" min="0" max="100" step="1" value="${diagAnte()}"></label></div>
+    <div id="dOut" class="note"></div></div>`;
+  const shares = `<div class="card stack" style="gap:10px"><h3 style="margin:0">Cómo repartir tu tiempo de estudio</h3>
+    <p class="small muted" style="margin:0">Sugerencia según la brecha entre tu dominio de cada módulo y tu meta de ${fmtN(meta)}, ponderada por el peso del plan. No cambia los pesos del plan; los módulos que faltan se suman cuando se carguen.</p>
+    <div class="scroll"><table class="t"><thead><tr><th>Módulo</th><th>Peso del plan</th><th>Tu dominio</th><th>Tiempo sugerido</th></tr></thead><tbody>
+    ${sh.mods.map(x=>`<tr><td><a href="#modulo-${x.m.n}">M${x.m.n} · ${esc(x.m.corto||x.m.titulo)}</a></td><td class="mono">${x.m.weight} %</td><td class="mono">${fmtPct(x.d)}</td><td><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="mono">${Math.round(x.share)} %</span><span style="flex:1;min-width:60px">${bar(x.share*2.5)}</span></div></td></tr>`).join("")}
+    <tr><td><a href="#modulo-13">M13 · Competencias</a></td><td class="mono">${MBY[13]?MBY[13].weight:"—"} %</td><td class="mono">${fmtPct(sj.p)}</td><td><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="mono">${sh.s13} %</span><span style="flex:1;min-width:60px">${bar(sh.s13*2.5)}</span></div></td></tr>
+    </tbody></table></div>
+    <p class="small" style="margin:0">${sh.fuerte?`La comportamental es tu fuerte: basta con mantenerla, con un simulacro comportamental de 40 cada 3 o 4 semanas.`:`Dale un 10 % a la comportamental hasta tener un historial fuerte (mediana de 85 o más).`}</p></div>`;
+  const head = `<div class="head"><div><div class="eyebrow">Personalización con tu historial de concursos</div><h1>Mi diagnóstico</h1>
+    <p class="lead">${pf?`Perfil generado el ${esc(pf.generado)} para ${esc(pf.objetivo.empleo)}.`:"Importa tu perfil para ver qué dicen tus concursos anteriores sobre cómo estudiar."}</p></div></div>`;
+  const kpis = `<div class="grid g3">
+    <div class="card kpi"><div class="v"><input id="dMeta" type="number" min="65" max="100" step="0.5" value="${meta}" aria-label="Meta en conocimientos" style="width:5.2ch;font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px dashed var(--line);padding:0"></div><div class="l">Meta en conocimientos</div><div class="s">${pf&&st.diag.meta==null?"Sugerida por el perfil":"Puedes cambiarla"}</div></div>
+    ${k(est?fmtPct(est.p):"—","Estimación actual",est?`Promedio de tus últimas ${est.n} evaluaciones de 20+ preguntas`:"Presenta un examen de módulo o un simulacro")}
+    ${k(gap==null?"—":gap<=0?"✓":"+"+fmtN(Math.round(gap*10)/10),gap!=null&&gap<=0?"Meta alcanzada":"Puntos que faltan para la meta",est&&est.pG!=null?`General ${fmtPct(est.pG)} · específico ${fmtPct(est.pE)}`:"")}
+    ${C?k(fmtN(C.admitidosPorVacante),"Admitidos por vacante",`${C.admitidos} admitidos · ${C.vacantes} vacantes${C.aprobaranEstimado!=null?` · ~${C.aprobaranEstimado} aprobarían`:""}`):""}
+    ${k(days!=null?days:"—","Días para la prueba",days!=null?esc(st.cal.testDate):`<a href="#calendario">Registrar la fecha</a>`)}
+  </div>`;
+  const winMin = pf && pf.resumen.primerosPuestos.n ? pf.resumen.primerosPuestos.conocimientos.min : null, cut = winMin ?? 75;
+  const warn = est && est.n>=3 && est.p<cut ? `<div class="note warn"><b>Tu promedio de las últimas evaluaciones (${fmtPct(est.p)}) está por debajo de ${fmtN(cut)}.</b> ${winMin!=null?`Tu nota más baja en conocimientos cuando quedaste de primero fue ${fmtN(winMin)}.`:""} Refuerza los módulos de arriba en la tabla antes de seguir con lecciones nuevas.</div>` : "";
+  const caveat = `<p class="small muted">El porcentaje de aciertos de la plataforma no es el puntaje estandarizado de la prueba: úsalo como tendencia, no como predicción exacta.</p>`;
+  if (!pf) return `<div class="stack">${head}
+    <div class="card stack" style="gap:10px"><h3 style="margin:0">Importa tu perfil</h3>
+      <p>Lo genera el Observatorio del Mérito con <span class="mono">.\\scripts\\28_perfil_estudio.ps1</span> y queda en <span class="mono">reportes/perfil_estudio_PGN-ASESOR.json</span>.</p>
+      <p class="small muted">${privacy}</p>${imp}</div>
+    ${kpis}${warn}${sim}${shares}${caveat}</div>`;
+  const H = pf.historial || [], HF = H.filter(h=>h.funcional!=null);
+  const ins = diagInsights(pf);
+  const hist = `<div class="card chart"><div class="head"><h3>Tus notas en conocimientos</h3><span class="small muted">${HF.length} pruebas, de la más antigua a la más reciente</span></div>${chartLine(HF.map(h=>({pct:h.funcional, title:`${h.entidad} ${h.anio}`})), Math.max(66, Math.min(100, Math.round(meta))), "meta "+fmtN(meta))}</div>
+    <div class="card"><h3>Historial de concursos</h3><div class="scroll"><table class="t"><thead><tr><th>Concurso</th><th>Año</th><th>Conocimientos</th><th>Comportamental</th><th>Puesto</th><th>Admitidos por vacante</th><th>Resultado</th></tr></thead><tbody>
+    ${H.slice().reverse().map(h=>`<tr><td>${esc(h.entidad)}<div class="small muted">${esc(h.empleo)}</div></td><td class="mono">${h.anio??"—"}</td><td class="mono">${h.funcional==null?"—":`${fmtN(h.funcional)}${h.margen!=null?` <span class="pill ${h.margen<0?"bad":h.margen<3?"warn":"ok"}">${h.margen<0?"":"+"}${fmtN(h.margen)}</span>`:""}`}</td><td class="mono">${fmtN(h.comportamental)}</td><td class="mono">${h.puesto?`${h.puesto}${h.vacantes?` · ${h.vacantes} vac.`:""}`:"—"}</td><td class="mono">${fmtN(h.porVacante)}</td><td class="small">${esc(h.resultado)}</td></tr>`).join("")}
+    </tbody></table></div><p class="small muted" style="margin-top:8px">La etiqueta junto a la nota es el margen sobre el mínimo de esa prueba: rojo = eliminado, ámbar = menos de 3 puntos.</p></div>`;
+  return `<div class="stack">${head}${kpis}${warn}
+    <div class="card"><h3>Lo que dicen tus concursos</h3><ul class="stack" style="gap:8px;padding-left:18px;margin:0">${ins.map(t=>`<li>${t}</li>`).join("")}</ul>
+      <div class="note" style="margin-top:12px"><b>Meta sugerida: ${fmtN(pf.meta.conocimientos)} en conocimientos.</b> ${esc(pf.meta.razon)}</div></div>
+    ${shares}${sim}${hist}
+    <div class="card stack" style="gap:8px"><h3 style="margin:0">Perfil</h3><p class="small muted" style="margin:0">${esc(pf.fuente)}. ${privacy}</p>${imp}</div>${caveat}</div>`;
+}
+AFTER.diagnostico = () => {
+  $("#pfF") && $("#pfF").addEventListener("change", e=>{ const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
+    rd.onload=()=>{ try { const o=JSON.parse(rd.result);
+      if (!o || o.esquema!=="perfil_estudio 1.0" || !o.resumen || !o.objetivo || !Array.isArray(o.historial)) throw 0;
+      st.perfil=o; touch(); toast("Perfil importado"); render();
+    } catch(err){ toast("El archivo no es un perfil de estudio válido (perfil_estudio 1.0)"); } }; rd.readAsText(f); });
+  $("#pfDel") && $("#pfDel").addEventListener("click",()=>modal("Quitar el perfil","<p>Se borra el perfil importado de tu progreso. Tus evaluaciones no cambian.</p>",[{label:"Cancelar"},{label:"Quitar",pri:true,fn:()=>{ st.perfil=null; touch(); render(); }}]));
+  $("#dMeta").addEventListener("change", e=>{ const v=+e.target.value; st.diag.meta = v>=65 && v<=100 ? v : null; touch(); keepScroll=true; render(); });
+  const calc = () => { const K=+$("#dK").value||0, C=+$("#dC").value||0, A=+$("#dA").value||0, meta=diagMeta();
+    const tot = Math.trunc((K*.7+C*.2+A*.1)*100)/100, need = Math.max(65, Math.ceil((70-C*.2-A*.1)/.7*10)/10);
+    $("#dOut").innerHTML = K<65 ? `Con ${fmtN(K)} en conocimientos no superas la eliminatoria (mínimo 65): quedas fuera del concurso.` :
+      `Puntaje final: <b class="mono">${fmtN(tot)}</b> → ${tot>=70?"integrarías la lista de elegibles (70 o más).":"no alcanzarías la lista de elegibles (menos de 70)."} Para entrar a la lista te bastan <b>${fmtN(need)}</b> en conocimientos; con tu meta de ${fmtN(meta)} el total sería <b class="mono">${fmtN(Math.trunc((meta*.7+C*.2+A*.1)*100)/100)}</b>. Cada punto en conocimientos suma 0,7 al total; subir la comportamental de ${fmtN(C)} a ${fmtN(Math.min(100,C+8))} suma ${fmtN(Math.round((Math.min(100,C+8)-C)*.2*100)/100)}.`; };
+  ["dK","dC"].forEach(i=>$("#"+i).addEventListener("input",calc));
+  $("#dA").addEventListener("input",()=>{ calc(); const v=+$("#dA").value; if (v>=0 && v<=100){ st.diag.A=v; touch(); } });
+  calc();
+};
 
 /* ---------- Vista: Convocatoria ---------- */
 function vConvocatoria(){
@@ -594,7 +697,7 @@ function vResultado(id){
     const lab = q.sjt ? `<span class="pill ${q.p[sel]===3?"ok":"bad"}">${sel<0?0:q.p[sel]} de 3</span>` : `<span class="pill ${sel===0?"ok":"bad"}">${sel===0?"Acierto":"Fallo"}</span>`;
     const ctx = q.g && GR[q.g] ? `<div class="ctx"><b>${esc(GR[q.g].titulo)}</b>${esc(GR[q.g].ctx)}</div>` : "";
     return `<details class="case"><summary>${lab} ${k+1}. ${esc(q.q.length>110?q.q.slice(0,108)+"…":q.q)}</summary><div class="body">${ctx}<p>${esc(q.q)}</p><p><b>Tu respuesta:</b> ${sel<0?"Sin responder":esc(q.o[sel])}</p>${feedback(q, sel)}</div></details>`; }).join("");
-  const est = hasF && e.cp ? `<div class="card small"><b>Lectura tipo prueba real.</b> Conocimientos ${fmtPct(e.pct)} (${e.pct>=65?"superaría":"no superaría"} la eliminatoria si el puntaje estandarizado se pareciera al porcentaje de aciertos) y comportamental ${fmtPct(cpp)} de los puntos posibles. Con 60 en antecedentes, el total ponderado aproximado sería ${(e.pct*.7+cpp*.2+6).toFixed(1).replace(".",",")} (lista de elegibles: 70 o más).</div>` : "";
+  const est = hasF && e.cp ? `<div class="card small"><b>Lectura tipo prueba real.</b> Conocimientos ${fmtPct(e.pct)} (${e.pct>=65?"superaría":"no superaría"} la eliminatoria si el puntaje estandarizado se pareciera al porcentaje de aciertos) y comportamental ${fmtPct(cpp)} de los puntos posibles. Con ${st.diag.A ?? 60} en antecedentes, el total ponderado aproximado sería ${(e.pct*.7+cpp*.2+(st.diag.A ?? 60)*.1).toFixed(1).replace(".",",")} (lista de elegibles: 70 o más).</div>` : "";
   return `<div class="stack"><a href="#examenes" class="small">← Exámenes y simulacros</a>
   <div class="head"><div><div class="eyebrow">${new Date(e.ts).toLocaleString("es-CO")} · ${Math.round(e.dur/60)} min</div><h1>${esc(e.title)}</h1></div>
   <div class="row">${hasF?`<button class="btn" id="reRepaso">Repasar fallos</button>`:""}<a class="btn pri" href="#examenes">Otro examen</a></div></div>
